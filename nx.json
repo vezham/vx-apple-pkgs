@@ -288,7 +288,7 @@
     }
   },
   "release": {
-    "projects": ["*", "!@vx/fe-kit"],
+    "projects": ["*", "!@vx/apple-pkgs"],
     "version": {
       "preVersionCommand": "pnpm nx run @vx:@vx-ci/build",
       "conventionalCommits": true,

@@ -139,23 +139,23 @@
       "command": "rm -rf ./.nx"
     },
     "test-hard": {
-      "command": "pnpm nx run-many -t test --exclude=@vx/fe-kit --passWithNoTests"
+      "command": "pnpm nx run-many -t test --exclude=@vx/apple-pkgs --passWithNoTests"
     },
     "test:clean": {
-      "command": "pnpm nx run-many -t test --exclude=@vx/fe-kit --passWithNoTests --clearScreen",
+      "command": "pnpm nx run-many -t test --exclude=@vx/apple-pkgs --passWithNoTests --clearScreen",
       "//TODO": "&& pnpm clean"
     },
     "test:changedsince": {
-      "command": "pnpm nx run-many -t test --exclude=@vx/fe-kit --skipNxCache --passWithNoTests --changed --coverage"
+      "command": "pnpm nx run-many -t test --exclude=@vx/apple-pkgs --skipNxCache --passWithNoTests --changed --coverage"
     },
     "test:coverage": {
-      "command": "pnpm nx run-many -t test --exclude=@vx/fe-kit --passWithNoTests --coverage"
+      "command": "pnpm nx run-many -t test --exclude=@vx/apple-pkgs --passWithNoTests --coverage"
     },
     "test:unit": {
-      "command": "pnpm nx run-many -t test --exclude=@vx/fe-kit --skipNxCache --passWithNoTests --reporter=json --outputFile=test-output/vitest/unit-test-results.json"
+      "command": "pnpm nx run-many -t test --exclude=@vx/apple-pkgs --skipNxCache --passWithNoTests --reporter=json --outputFile=test-output/vitest/unit-test-results.json"
     },
     "test:unit-nc": {
-      "command": "pnpm nx run-many -t test --exclude=@vx/fe-kit --skipNxCache --passWithNoTests --reporter=json --outputFile=test-output/vitest/unit-test-results.json --no-cache"
+      "command": "pnpm nx run-many -t test --exclude=@vx/apple-pkgs --skipNxCache --passWithNoTests --reporter=json --outputFile=test-output/vitest/unit-test-results.json --no-cache"
     },
     "test:audit": {
       "command": "node --test vx/tools/audit/*.test.mjs",
@@ -200,7 +200,7 @@
           "pnpm nx run-many -t typecheck",
           "pnpm nx run-many -t lint",
           "pnpm nx run @vx:@vx-ci/format-check",
-          "pnpm nx run-many -t test --passWithNoTests --exclude=@vx/fe-kit",
+          "pnpm nx run-many -t test --passWithNoTests --exclude=@vx/apple-pkgs",
           "pnpm nx run-many -t e2e",
           "pnpm nx run @vx:@vx-ci/build"
         ],

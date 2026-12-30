@@ -209,3 +209,9 @@ firebase-debug.*.log*
 .claude/worktrees
 .claude/settings.local.json
 .vitest
+
+# Swift Package Manager and Xcode
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/

@@ -38,11 +38,20 @@ env:
   BRANCH: ${{ github.ref_name }}
   ACTOR: ${{ github.actor || 'vx/ci' }}
   NX_NO_CLOUD: true
-  VX_NAME: '@vx/fe-kit'
-  VX_SKIP: '@vx/fe-kit'
+  VX_NAME: '@vx/apple-pkgs'
+  VX_SKIP: '@vx/apple-pkgs'
   HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
 
 jobs:
+  swift:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test Swift library products
+        run: swift test
+
   build:
     runs-on: ubuntu-latest
 
@@ -67,7 +76,7 @@ jobs:
         # continue-on-error: false
         shell: bash
         run: |
-          pnpm nx run-many -t build || { echo "❌ Build failed"; exit 1; }
+          pnpm nx run-many -t build --exclude=tag:platform:macos || { echo "❌ Build failed"; exit 1; }
 
       - name: 🟠 · ⛭ NX • Post Ops
         if: always()

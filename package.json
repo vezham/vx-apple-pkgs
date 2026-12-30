@@ -1,10 +1,10 @@
 {
-  "name": "@vx/fe-kit",
+  "name": "@vx/apple-pkgs",
   "version": "0.0.0",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/vezham/vx-fe-kit"
+    "url": "https://github.com/vezham/vx-apple-pkgs"
   },
   "license": "SEE LICENSE IN LICENSE",
   "author": "Vx FE Devs <fe-developers@vezham.com>",

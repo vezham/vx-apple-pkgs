@@ -1,22 +1,37 @@
-<p align="center">
-  <a href="https://vezham.com" target="_blank" rel="noreferrer">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://static.cdn.vezham.com/images/logo-white.png">
-        <img src="https://static.cdn.vezham.com/images/logo-black.png" width="20%" alt="vezham">
-      </picture>
-      <h3 align="center">Vezham</h3>
-  </a>
-</p>
-<hr>
+# Vezham Apple packages
 
-# @vx/fe-kit
+Add `https://github.com/vezham/vx-apple-pkgs.git` in Xcode once the revision you need is on GitHub. In local development, add the checkout as a local Swift package. Select only the products used by each app target. Swift imports stay the same.
 
-### Getting Started
+The root [Package.swift](Package.swift) targets macOS 26 and iOS 26. For a smaller dependency graph, use the standalone manifests in `packages-apple/` from a pinned checkout. The manifests share their sources and tests with the root package.
 
-See [guidelines](https://storybook.vezham.com/?path=/docs/guidelines-get-started--overview) to get started.
+| Swift product                                   | Platforms     | Purpose                                     |
+| ----------------------------------------------- | ------------- | ------------------------------------------- |
+| [VxBrand](packages-apple/vx-brand)              | macOS and iOS | Vezham mark and attribution                 |
+| [VxAbout](packages-apple/vx-about)              | macOS and iOS | About, credits and app icons                |
+| [VxMembership](packages-apple/vx-membership)    | macOS and iOS | Membership cards and optional CloudKit sync |
+| [VxBenchmark](packages-apple/vx-benchmark)      | macOS and iOS | Performance metrics and Python tools        |
+| [VxShare](packages-apple/vx-share)              | macOS and iOS | Encrypted snapshot sharing                  |
+| [VxUI](packages-apple/vx-ui)                    | macOS         | SwiftUI tooltips                            |
+| [VxUpdates](packages-apple/vx-updates)          | macOS         | Sparkle update controls                     |
+| [VxVideoPlayer](packages-apple/vx-video-player) | macOS         | Playback and timeline views                 |
 
----
+The standalone VxShare and VxBenchmark packages also support macOS 14 and iOS 17. VxUpdates uses Sparkle. Select it only for compatible Mac distribution targets. Use a single source for each module in an app.
 
-### License
+[Config](packages-apple/config) is a separate TypeScript tool for generating Apple app metadata and navigation from YAML. Keep app IDs, signing, sync containers, feeds, artwork and release policy in each consuming app.
 
-Refer to the [LICENSE](./LICENSE) file for license information.
+## Verify locally
+
+Run the following from the repository root with Xcode 26 or later and the workspace Node and pnpm versions.
+
+```sh
+swift test
+pnpm install --frozen-lockfile
+pnpm nx run-many -t build test-swift --projects=tag:platform:macos --parallel=2
+pnpm nx run-many -p config-apple -t build typecheck lint test
+```
+
+Update the root and standalone manifests together when adding a target, resource or dependency. Publish a semantic version tag only after pushing the tested commit. Consumers that also use the TypeScript or Python tools should pin the same repository revision for all of them.
+
+## License
+
+See [LICENSE](LICENSE).

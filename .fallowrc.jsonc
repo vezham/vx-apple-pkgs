@@ -27,6 +27,7 @@
     "packages/vx/styles/**"
   ],
   "entry": [
+    "packages-apple/config/src/lib/*/cli.ts",
     // vx-bot/NOTE: For Next.js app
     "**/src/app/**/{page,layout,error,global-error,loading,not-found}.tsx",
     "**/src/app/**/route.ts",
