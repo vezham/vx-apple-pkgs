@@ -1,0 +1,22 @@
+{
+  "name": "vx-settings-apple",
+  "sourceRoot": "packages-apple/vx-settings/Sources",
+  "projectType": "library",
+  "tags": ["platform:macos", "platform:ios"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-settings",
+        "command": "swift build --scratch-path ../../dist/vx-settings-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-settings",
+        "command": "swift test --scratch-path ../../dist/vx-settings-apple-tests"
+      }
+    }
+  }
+}

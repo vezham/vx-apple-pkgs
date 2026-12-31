@@ -1,14 +1,21 @@
 {
   "name": "vx-ui-apple",
-  "projectType": "library",
-  "tags": ["platform:macos"],
   "sourceRoot": "packages-apple/vx-ui/Sources",
+  "projectType": "library",
+  "tags": ["platform:macos", "platform:ios"],
   "targets": {
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "swift build --scratch-path ../../dist/vx-ui-apple",
-        "cwd": "packages-apple/vx-ui"
+        "cwd": "packages-apple/vx-ui",
+        "command": "swift build --scratch-path ../../dist/vx-ui-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-ui",
+        "command": "swift test --scratch-path ../../dist/vx-ui-apple-tests"
       }
     }
   }

@@ -7,11 +7,13 @@ The root [Package.swift](Package.swift) targets macOS 26 and iOS 26. For a small
 | Swift product                                   | Platforms     | Purpose                                     |
 | ----------------------------------------------- | ------------- | ------------------------------------------- |
 | [VxBrand](packages-apple/vx-brand)              | macOS and iOS | Vezham mark and attribution                 |
-| [VxAbout](packages-apple/vx-about)              | macOS and iOS | About, credits and app icons                |
+| [VxAbout](packages-apple/vx-about)              | macOS and iOS | About, credits, app icons and release notes |
 | [VxMembership](packages-apple/vx-membership)    | macOS and iOS | Membership cards and optional CloudKit sync |
 | [VxBenchmark](packages-apple/vx-benchmark)      | macOS and iOS | Performance metrics and Python tools        |
 | [VxShare](packages-apple/vx-share)              | macOS and iOS | Encrypted snapshot sharing                  |
-| [VxUI](packages-apple/vx-ui)                    | macOS         | SwiftUI tooltips                            |
+| [VxSettings](packages-apple/vx-settings)        | macOS and iOS | Nested navigation and scoped search history |
+| [VxShortcuts](packages-apple/vx-shortcuts)      | macOS         | Key capture, layout mapping and formatting  |
+| [VxUI](packages-apple/vx-ui)                    | macOS and iOS | Motion, gradients and adaptive controls     |
 | [VxUpdates](packages-apple/vx-updates)          | macOS         | Sparkle update controls                     |
 | [VxVideoPlayer](packages-apple/vx-video-player) | macOS         | Playback and timeline views                 |
 
@@ -19,7 +21,7 @@ The standalone VxShare and VxBenchmark packages also support macOS 14 and iOS 17
 
 [Config](packages-apple/config) is a separate TypeScript tool for generating Apple app metadata and navigation from YAML. Keep app IDs, signing, sync containers, feeds, artwork and release policy in each consuming app.
 
-The Nx release publishes [@vezham/config-apple](https://www.npmjs.com/package/@vezham/config-apple) and attaches `vx-apple-benchmark-tools-<version>.zip` and its `.sha256` file to the same GitHub release. Pin the archive digest in each consuming app before running the Python helpers. The ZIP contains the suite planner, baseline verifier and measurement module. It has no third-party Python dependencies.
+The Nx release publishes [@vezham/config-apple](https://www.npmjs.com/package/@vezham/config-apple) and attaches benchmark and [Mac distribution tools](vx/tools/release-apple) ZIPs with their SHA-256 files to the same GitHub release. Pin the archive digest in each consuming app before running the Python helpers. The ZIP contains the suite planner, baseline verifier and measurement module. It has no third-party Python dependencies.
 
 ## Verify locally
 
@@ -33,6 +35,13 @@ pnpm nx run-many -p config-apple -t build typecheck lint test
 ```
 
 Update the root and standalone manifests together when adding a target, resource or dependency. Publish a semantic version tag only after pushing the tested commit. Consumers that also use the TypeScript or Python tools should pin the same repository revision for all of them.
+
+## App integration
+
+- Use VxReleaseHistory(bundle:resource:) with a Markdown file in the app bundle. A level-two heading starts each release. VxReleaseHistoryPage shows the full history. VxReleaseNotes presents the latest entries on macOS and calls the app’s navigation handler.
+- Store SettingsNavigation in SwiftUI state. Pass the parent pane when restoring a nested destination. Build a SettingsSearchIndex from the app’s pane tree and aliases. Typing updates one search visit, including its scope and selected result. SettingsSearchResults displays matches and SettingsHistoryControls adds Mac toolbar navigation. Keep pane definitions, searchable content and routing in the app.
+- On macOS use KeyCombo(event:) for capture, display for a label and keyboardShortcut for SwiftUI. The app owns conflict checks and reserved keys.
+- VxUI includes VxMotion, VxGradient, VxGradientEditor and DeferredMenuContent. WindowButtons, MacHoverArea and tooltips require macOS. Use VxPostureReader on iOS to respond to size class changes. The same view handles regular-width iPad layouts and folding devices.
 
 ## License
 

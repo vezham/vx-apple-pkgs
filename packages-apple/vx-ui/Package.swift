@@ -3,7 +3,10 @@ import PackageDescription
 
 let package = Package(
     name: "VxUI",
-    platforms: [.macOS("26.0")],
+    platforms: [.macOS("26.0"), .iOS("26.0")],
     products: [.library(name: "VxUI", targets: ["VxUI"])],
-    targets: [.target(name: "VxUI")]
+    targets: [
+        .target(name: "VxUI"),
+        .testTarget(name: "VxUITests", dependencies: ["VxUI"])
+    ]
 )

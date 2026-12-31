@@ -7,7 +7,9 @@ let modules: [(name: String, folder: String, dependencies: [Target.Dependency])]
     ("VxBenchmark", "vx-benchmark", []),
     ("VxBrand", "vx-brand", []),
     ("VxMembership", "vx-membership", ["VxBrand"]),
+    ("VxSettings", "vx-settings", []),
     ("VxShare", "vx-share", []),
+    ("VxShortcuts", "vx-shortcuts", []),
     ("VxUI", "vx-ui", []),
     ("VxUpdates", "vx-updates", [
         "VxAbout",
@@ -31,7 +33,7 @@ let package = Package(
             path: "\(root)/Sources/\(module.name)",
             resources: module.name == "VxBrand" ? [.process("Resources")] : []
         )
-        if module.name == "VxBrand" || module.name == "VxUI" { return [library] }
+        if module.name == "VxBrand" { return [library] }
         let tests = Target.testTarget(
             name: "\(module.name)Tests",
             dependencies: [.target(name: module.name)],

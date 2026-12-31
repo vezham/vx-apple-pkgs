@@ -1,0 +1,22 @@
+{
+  "name": "vx-shortcuts-apple",
+  "sourceRoot": "packages-apple/vx-shortcuts/Sources",
+  "projectType": "library",
+  "tags": ["platform:macos"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-shortcuts",
+        "command": "swift build --scratch-path ../../dist/vx-shortcuts-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-shortcuts",
+        "command": "swift test --scratch-path ../../dist/vx-shortcuts-apple-tests"
+      }
+    }
+  }
+}
