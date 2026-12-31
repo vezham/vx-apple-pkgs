@@ -8,6 +8,7 @@ The root [Package.swift](Package.swift) targets macOS 26 and iOS 26. For a small
 | ----------------------------------------------- | ------------- | ------------------------------------------- |
 | [VxBrand](packages-apple/vx-brand)              | macOS and iOS | Vezham mark and attribution                 |
 | [VxAbout](packages-apple/vx-about)              | macOS and iOS | About, credits, app icons and release notes |
+| [VxLab](packages-apple/vx-lab)                  | macOS Debug   | Local UI automation and sample servers      |
 | [VxMembership](packages-apple/vx-membership)    | macOS and iOS | Membership cards and optional CloudKit sync |
 | [VxBenchmark](packages-apple/vx-benchmark)      | macOS and iOS | Performance metrics and Python tools        |
 | [VxShare](packages-apple/vx-share)              | macOS and iOS | Encrypted snapshot sharing                  |
@@ -16,6 +17,7 @@ The root [Package.swift](Package.swift) targets macOS 26 and iOS 26. For a small
 | [VxUI](packages-apple/vx-ui)                    | macOS and iOS | Motion, gradients and adaptive controls     |
 | [VxUpdates](packages-apple/vx-updates)          | macOS         | Sparkle update controls                     |
 | [VxVideoPlayer](packages-apple/vx-video-player) | macOS         | Playback and timeline views                 |
+| [VxWorkspace](packages-apple/vx-workspace)      | macOS         | Window layout, Space picker, panes and drag |
 
 The standalone VxShare and VxBenchmark packages also support macOS 14 and iOS 17. VxUpdates uses Sparkle. Select it only for compatible Mac distribution targets. Use a single source for each module in an app.
 
@@ -42,6 +44,13 @@ Update the root and standalone manifests together when adding a target, resource
 - Store SettingsNavigation in SwiftUI state. Pass the parent pane when restoring a nested destination. Build a SettingsSearchIndex from the app’s pane tree and aliases. Typing updates one search visit, including its scope and selected result. SettingsSearchResults displays matches and SettingsHistoryControls adds Mac toolbar navigation. Keep pane definitions, searchable content and routing in the app.
 - On macOS use KeyCombo(event:) for capture, display for a label and keyboardShortcut for SwiftUI. The app owns conflict checks and reserved keys.
 - VxUI includes VxMotion, VxGradient, VxGradientEditor and DeferredMenuContent. WindowButtons, MacHoverArea and tooltips require macOS. Use VxPostureReader on iOS to respond to size class changes. The same view handles regular-width iPad layouts and folding devices.
+
+### Shared controls
+
+- Add `GlassTabs` and `HorizontalSwipeArea` from `VxUI` to a view. Horizontal swiping is a macOS control. The app owns its selection, page transitions and content.
+- Use `VxSettings` for the Mac `SettingsSidebar`, `SettingsLinkSection` and `settingsWindowSize()`. Each app provides its own pane tree, icons, search terms and routes. Standalone scrolling panes can use `settingsPaneHeight(maximum:)`.
+- `VxShortcuts.ShortcutRecorder` accepts the current keys, a reserved set, optional standalone keys and callbacks. The host app resolves conflicts and persists assignments.
+- Link [VxLab](packages-apple/vx-lab) only to a separate macOS Debug harness. That target owns test data, custom commands and ports.
 
 ## License
 

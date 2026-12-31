@@ -6,6 +6,7 @@ let modules: [(name: String, folder: String, dependencies: [Target.Dependency])]
     ("VxAbout", "vx-about", ["VxBrand"]),
     ("VxBenchmark", "vx-benchmark", []),
     ("VxBrand", "vx-brand", []),
+    ("VxLab", "vx-lab", []),
     ("VxMembership", "vx-membership", ["VxBrand"]),
     ("VxSettings", "vx-settings", []),
     ("VxShare", "vx-share", []),
@@ -15,7 +16,8 @@ let modules: [(name: String, folder: String, dependencies: [Target.Dependency])]
         "VxAbout",
         .product(name: "Sparkle", package: "Sparkle", condition: .when(platforms: [.macOS]))
     ]),
-    ("VxVideoPlayer", "vx-video-player", [])
+    ("VxVideoPlayer", "vx-video-player", []),
+    ("VxWorkspace", "vx-workspace", ["VxUI"])
 ]
 
 let package = Package(

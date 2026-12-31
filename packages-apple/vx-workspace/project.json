@@ -1,0 +1,22 @@
+{
+  "name": "vx-workspace-apple",
+  "projectType": "library",
+  "sourceRoot": "packages-apple/vx-workspace/Sources",
+  "tags": ["platform:macos"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-workspace",
+        "command": "swift build --scratch-path ../../dist/vx-workspace-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-workspace",
+        "command": "swift test --scratch-path ../../dist/vx-workspace-apple-tests"
+      }
+    }
+  }
+}
