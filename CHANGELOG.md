@@ -1,3 +1,21 @@
+## 27.1.0 (2026-12-31)
+
+### 🚀 Features
+
+- **apple:** share eight Swift libraries and the Apple metadata generator ([d76830a](https://github.com/vezham/vx-apple-pkgs/commit/d76830a))
+
+### 🩹 Fixes
+
+- **release:** version Swift products with the shared Nx tag ([d739201](https://github.com/vezham/vx-apple-pkgs/commit/d739201))
+
+### 🤖 CI
+
+- **apple:** run manual Swift QA on Intel and report Swift results ([0b48219](https://github.com/vezham/vx-apple-pkgs/commit/0b48219))
+
+### ❤️ Thank You
+
+- vx-vigneshwaran
+
 # 27.0.0 (2026-11-15)
 
 ### 🏡 Chore
