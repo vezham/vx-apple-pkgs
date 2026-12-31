@@ -1,3 +1,13 @@
+## 27.2.0 (2026-12-31)
+
+### 🚀 Features
+
+- **config-apple,vx-benchmark-apple:** publish Apple CLI and benchmark tools with Nx ([9cb0542](https://github.com/vezham/vx-apple-pkgs/commit/9cb0542))
+
+### ❤️ Thank You
+
+- vx-vigneshwaran
+
 ## 27.1.0 (2026-12-31)
 
 ### 🚀 Features
