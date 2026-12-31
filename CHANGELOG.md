@@ -1,3 +1,13 @@
+## 27.3.0 (2026-12-31)
+
+### 🚀 Features
+
+- **vx-settings-apple,vx-ui-apple:** share app UI, shortcuts and distribution tools ([f817071](https://github.com/vezham/vx-apple-pkgs/commit/f817071))
+
+### ❤️ Thank You
+
+- vx-vigneshwaran
+
 ## 27.2.0 (2026-12-31)
 
 ### 🚀 Features
