@@ -100,6 +100,9 @@ jobs:
           HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
           NPM_TOKEN: ${{ secrets.VX_DEPLOYER_NPM }}
 
+      - name: Pack and check Apple benchmark helpers
+        run: python3 -B vx/tools/release/benchmark-archive.py "$RUNNER_TEMP"
+
       - name: 🟠 · 📦 NX • NPM Release
         id: release
         uses: vezham/vx-deployer/.github/actions/nx/release@timeline
@@ -109,6 +112,17 @@ jobs:
           NPM_PROVENANCE: true
           version: ${{ inputs.version }}
           args: ${{ format('{0} {1}', inputs.firstRelease && '--firstRelease' || '', inputs.dryRun && '--dryRun' || '') }}
+
+      - name: Attach Apple benchmark helpers to the Nx release
+        if: ${{ !inputs.dryRun && steps.release.outputs.version != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          asset="vx-apple-benchmark-tools-$VERSION.zip"
+          mv "$RUNNER_TEMP/benchmark-tools.zip" "$RUNNER_TEMP/$asset"
+          (cd "$RUNNER_TEMP" && sha256sum "$asset" > "$asset.sha256")
+          gh release upload "$VERSION" "$RUNNER_TEMP/$asset" "$RUNNER_TEMP/$asset.sha256"
 
       - name: 🟠 · ⛭ NX • Post Ops
         if: always()

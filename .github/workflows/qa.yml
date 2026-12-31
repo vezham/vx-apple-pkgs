@@ -79,6 +79,23 @@ jobs:
         run: |
           pnpm nx run-many -t build --exclude=tag:platform:macos || { echo "❌ Build failed"; exit 1; }
 
+      - name: Verify Apple CLI and benchmark distribution
+        run: |
+          python3 -B vx/tools/release/benchmark-archive.py "$RUNNER_TEMP"
+          cd packages-apple/config
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP"/vezham-config-apple-*.tgz -C "$RUNNER_TEMP"
+          node --input-type=module - "$RUNNER_TEMP/package" <<'JS'
+          import { readFileSync } from 'node:fs'
+          import { join } from 'node:path'
+          const root = process.argv[2]
+          const pkg = JSON.parse(readFileSync(join(root, 'package.json')))
+          for (const file of [pkg.main, pkg.types, ...Object.values(pkg.bin)]) {
+            if (!file.startsWith('./dist/')) throw new Error(file)
+            readFileSync(join(root, file))
+          }
+          JS
+
       - name: 🟠 · ⛭ NX • Post Ops
         if: always()
         uses: vezham/vx-deployer/.github/actions/nx/post-ops@timeline

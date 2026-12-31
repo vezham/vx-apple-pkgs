@@ -1,7 +1,7 @@
 {
   "name": "@vezham/config-apple",
   "version": "27.1.0",
-  "private": true,
+  "description": "Generate Xcode settings and Swift navigation from Vezham Apple project metadata",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vezham/vx-apple-pkgs.git",
@@ -34,6 +34,11 @@
   "main": "./src/index.ts",
   "module": "./src/index.ts",
   "types": "./src/index.ts",
+  "bin": {
+    "vezham-apple-metadata": "./dist/lib/metadata/cli.js",
+    "vezham-apple-navigation": "./dist/lib/navigation/cli.js",
+    "vezham-apple-project-config": "./dist/lib/project-config/cli.js"
+  },
   "files": [
     "!**/*.tsbuildinfo",
     "dist",
@@ -44,5 +49,33 @@
   },
   "devDependencies": {
     "@types/node": "25.9.3"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "default": "./dist/index.js"
+      },
+      "./navigation": {
+        "types": "./dist/lib/navigation/index.d.ts",
+        "import": "./dist/lib/navigation/index.js",
+        "default": "./dist/lib/navigation/index.js"
+      },
+      "./project-config": {
+        "types": "./dist/lib/project-config/index.d.ts",
+        "import": "./dist/lib/project-config/index.js",
+        "default": "./dist/lib/project-config/index.js"
+      },
+      "./yaml-config": {
+        "types": "./dist/lib/yaml-config.d.ts",
+        "import": "./dist/lib/yaml-config.js",
+        "default": "./dist/lib/yaml-config.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts"
   }
 }

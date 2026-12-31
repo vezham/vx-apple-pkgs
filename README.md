@@ -1,6 +1,6 @@
 # Vezham Apple packages
 
-Add `https://github.com/vezham/vx-apple-pkgs.git` in Xcode once the revision you need is on GitHub. In local development, add the checkout as a local Swift package. Select only the products used by each app target. Swift imports stay the same.
+Add `https://github.com/vezham/vx-apple-pkgs.git` in Xcode and select a published version. In local development, add the checkout as a local Swift package. Select only the products used by each app target. Swift imports stay the same.
 
 The root [Package.swift](Package.swift) targets macOS 26 and iOS 26. For a smaller dependency graph, use the standalone manifests in `packages-apple/` from a pinned checkout. The manifests share their sources and tests with the root package.
 
@@ -18,6 +18,8 @@ The root [Package.swift](Package.swift) targets macOS 26 and iOS 26. For a small
 The standalone VxShare and VxBenchmark packages also support macOS 14 and iOS 17. VxUpdates uses Sparkle. Select it only for compatible Mac distribution targets. Use a single source for each module in an app.
 
 [Config](packages-apple/config) is a separate TypeScript tool for generating Apple app metadata and navigation from YAML. Keep app IDs, signing, sync containers, feeds, artwork and release policy in each consuming app.
+
+The Nx release publishes [@vezham/config-apple](https://www.npmjs.com/package/@vezham/config-apple) and attaches `vx-apple-benchmark-tools-<version>.zip` and its `.sha256` file to the same GitHub release. Pin the archive digest in each consuming app before running the Python helpers. The ZIP contains the suite planner, baseline verifier and measurement module. It has no third-party Python dependencies.
 
 ## Verify locally
 
