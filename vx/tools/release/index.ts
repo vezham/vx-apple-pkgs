@@ -1,4 +1,5 @@
 import { createProjectGraphAsync } from '@nx/devkit'
+import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { ReleaseClient, releaseChangelog, releaseVersion } from 'nx/release'
 import { hideBin } from 'yargs/helpers'
@@ -58,7 +59,24 @@ const main = async () => {
         )
     },
     generateMetadata: generateReleaseMetadata,
-    changelog: releaseChangelog,
+    changelog: args => {
+      if (!args.firstRelease) return releaseChangelog(args)
+
+      // vx-bot/NOTE: The starter's release history predates this repository's first tag.
+      const from = execFileSync(
+        'git',
+        [
+          'log',
+          '-1',
+          '--format=%H',
+          '--grep=^chore(release): publish ',
+          '--',
+          'CHANGELOG.md'
+        ],
+        { encoding: 'utf8' }
+      ).trim()
+      return releaseChangelog({ ...args, from: from || undefined })
+    },
     publish: async options => {
       // vx-bot/NOTE: Publish from a separate group so fixed workspace versioning can include private projects.
       const client = new ReleaseClient({ projects: options.projects }, true)

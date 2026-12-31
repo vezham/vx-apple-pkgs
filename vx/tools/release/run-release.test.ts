@@ -1,4 +1,6 @@
+import { createTree } from '@nx/devkit/testing'
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
 import { test } from 'node:test'
 
 import { type ReleaseOptions, runRelease } from './run-release'
@@ -305,4 +307,33 @@ test('missing publish results fail and do not count as published', async () => {
   api.publish = async () => ({})
   assert.equal(await runRelease(options, api), 1)
   assert.deepEqual(reports, [{ published: 0, total: 1 }])
+})
+
+test('Swift libraries share the first workspace version without npm manifests', async () => {
+  const VersionActions = createRequire(import.meta.url)('./version-actions.cjs')
+  const tree = createTree()
+  const root = 'packages-apple/vx-about'
+  const manifest = `${root}/Package.swift`
+  tree.write('vx/package.json', JSON.stringify({ version: '27.0.0' }))
+  tree.write(manifest, 'import PackageDescription')
+  const actions = new VersionActions(
+    {},
+    { data: { root } },
+    { manifestRootsToUpdate: [] }
+  )
+  await actions.init(tree)
+  assert.deepEqual(await actions.readCurrentVersionFromSourceManifest(tree), {
+    currentVersion: '27.0.0',
+    manifestPath: 'vx/package.json'
+  })
+  assert.deepEqual(
+    await actions.readCurrentVersionOfDependency(tree, {}, 'vx-brand-apple'),
+    {
+      currentVersion: null,
+      dependencyCollection: null
+    }
+  )
+  await actions.updateProjectVersion(tree, '27.1.0')
+  assert.equal(tree.read(manifest, 'utf-8'), 'import PackageDescription')
+  assert.equal(tree.exists(`${root}/package.json`), false)
 })

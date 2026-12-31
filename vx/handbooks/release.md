@@ -129,6 +129,15 @@ a separate `ReleaseClient` containing only eligible public projects, with
 workspace's fixed group directly is rejected by Nx, even during a dry run.
 
 Release builds use `@vx:@vx-ci/build`, with up to four build tasks running at once.
+The Linux runner builds the JavaScript projects. The required macOS QA job
+builds and tests the Swift products before a release can run.
+
+All Swift libraries belong to the fixed release group, so Swift-only changes
+count towards conventional version bumps. Swift Package Manager resolves the
+repository tag. Nx reads the private `vx/package.json` version when bootstrapping
+without a tag and leaves the Swift manifests unchanged. On the first release,
+the changelog starts after the last inherited release commit that updated
+`CHANGELOG.md`. Later releases use the previous Git tag.
 
 Use the workspace runner for complete releases, including metadata synchronization.
 Direct `pnpm nx release` commands use Nx's configured version action but bypass
