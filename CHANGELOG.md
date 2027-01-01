@@ -1,3 +1,14 @@
+## 27.5.0 (2027-01-01)
+
+### 🚀 Features
+
+- **vx-ui-apple,vx-workspace-apple:** share icon picking, Space navigation and command input ([74105ed](https://github.com/vezham/vx-apple-pkgs/commit/74105ed))
+- **workspace:** share Apple app components and extend workspace and lab tools ([43e0ccc](https://github.com/vezham/vx-apple-pkgs/commit/43e0ccc))
+
+### ❤️ Thank You
+
+- vx-vigneshwaran
+
 ## 27.4.0 (2027-01-01)
 
 ### 🚀 Features

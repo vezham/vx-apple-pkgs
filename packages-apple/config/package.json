@@ -1,6 +1,6 @@
 {
   "name": "@vezham/config-apple",
-  "version": "27.4.0",
+  "version": "27.5.0",
   "description": "Generate Xcode settings and Swift navigation from Vezham Apple project metadata",
   "repository": {
     "type": "git",
