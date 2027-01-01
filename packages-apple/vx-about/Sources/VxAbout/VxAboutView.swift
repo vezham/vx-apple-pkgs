@@ -18,6 +18,10 @@ public struct VxAboutView: View {
     private let icon: Image?
     private let version = VxAppVersion()
     @State private var copied = false
+    #if os(iOS)
+    // Keep the last result available to VoiceOver after the brief visual confirmation.
+    @State private var lastCopySucceeded: Bool?
+    #endif
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -89,6 +93,10 @@ public struct VxAboutView: View {
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.capsule)
+            #if os(iOS)
+            .accessibilityLabel("Copy Version Info")
+            .accessibilityValue(Text(lastCopySucceeded.map { $0 ? "Version info copied" : "Copy failed" } ?? ""))
+            #endif
             .task(id: copied) {
                 guard copied else { return }
                 do { try await Task.sleep(for: .seconds(2)) } catch { return }
@@ -132,8 +140,11 @@ public struct VxAboutView: View {
         copied = board.setString(report, forType: .string)
         if !copied { NSSound.beep() }
         #else
-        UIPasteboard.general.string = report
-        copied = true
+        let board = UIPasteboard.general
+        let before = board.changeCount
+        board.string = report
+        copied = board.changeCount != before && board.hasStrings
+        lastCopySucceeded = copied
         #endif
     }
 

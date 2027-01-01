@@ -1,0 +1,22 @@
+{
+  "name": "vx-onboarding-apple",
+  "sourceRoot": "packages-apple/vx-onboarding/Sources",
+  "projectType": "library",
+  "tags": ["platform:macos", "platform:ios"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-onboarding",
+        "command": "swift build --scratch-path ../../dist/vx-onboarding-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-onboarding",
+        "command": "swift test --scratch-path ../../dist/vx-onboarding-apple-tests"
+      }
+    }
+  }
+}

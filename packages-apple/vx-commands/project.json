@@ -1,0 +1,22 @@
+{
+  "name": "vx-commands-apple",
+  "sourceRoot": "packages-apple/vx-commands/Sources",
+  "projectType": "library",
+  "tags": ["platform:macos", "platform:ios"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-commands",
+        "command": "swift build --scratch-path ../../dist/vx-commands-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-commands",
+        "command": "swift test --scratch-path ../../dist/vx-commands-apple-tests"
+      }
+    }
+  }
+}

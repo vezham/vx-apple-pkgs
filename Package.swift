@@ -3,6 +3,12 @@ import PackageDescription
 
 // Each library also has a standalone manifest for local, platform-specific builds.
 let modules: [(name: String, folder: String, dependencies: [Target.Dependency])] = [
+    ("VxCommands", "vx-commands", []),
+    ("VxOnboarding", "vx-onboarding", []),
+    ("VxCanvas", "vx-canvas", []),
+    ("VxMarkup", "vx-markup", []),
+    ("VxSync", "vx-sync", []),
+    ("VxAgents", "vx-agents", []),
     ("VxAbout", "vx-about", ["VxBrand"]),
     ("VxBenchmark", "vx-benchmark", []),
     ("VxBrand", "vx-brand", []),

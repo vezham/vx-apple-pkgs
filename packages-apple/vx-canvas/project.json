@@ -1,0 +1,22 @@
+{
+  "name": "vx-canvas-apple",
+  "sourceRoot": "packages-apple/vx-canvas/Sources",
+  "projectType": "library",
+  "tags": ["platform:macos", "platform:ios"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-canvas",
+        "command": "swift build --scratch-path ../../dist/vx-canvas-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-canvas",
+        "command": "swift test --scratch-path ../../dist/vx-canvas-apple-tests"
+      }
+    }
+  }
+}

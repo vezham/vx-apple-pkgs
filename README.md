@@ -4,20 +4,26 @@ Add `https://github.com/vezham/vx-apple-pkgs.git` in Xcode and select a publishe
 
 The root [Package.swift](Package.swift) targets macOS 26 and iOS 26. For a smaller dependency graph, use the standalone manifests in `packages-apple/` from a pinned checkout. The manifests share their sources and tests with the root package.
 
-| Swift product                                   | Platforms     | Purpose                                     |
-| ----------------------------------------------- | ------------- | ------------------------------------------- |
-| [VxBrand](packages-apple/vx-brand)              | macOS and iOS | Vezham mark and attribution                 |
-| [VxAbout](packages-apple/vx-about)              | macOS and iOS | About, credits, app icons and release notes |
-| [VxLab](packages-apple/vx-lab)                  | macOS Debug   | Local UI automation and sample servers      |
-| [VxMembership](packages-apple/vx-membership)    | macOS and iOS | Membership cards and optional CloudKit sync |
-| [VxBenchmark](packages-apple/vx-benchmark)      | macOS and iOS | Performance metrics and Python tools        |
-| [VxShare](packages-apple/vx-share)              | macOS and iOS | Encrypted snapshot sharing                  |
-| [VxSettings](packages-apple/vx-settings)        | macOS and iOS | Nested navigation and scoped search history |
-| [VxShortcuts](packages-apple/vx-shortcuts)      | macOS         | Key capture, layout mapping and formatting  |
-| [VxUI](packages-apple/vx-ui)                    | macOS and iOS | Motion, gradients and adaptive controls     |
-| [VxUpdates](packages-apple/vx-updates)          | macOS         | Sparkle update controls                     |
-| [VxVideoPlayer](packages-apple/vx-video-player) | macOS         | Playback and timeline views                 |
-| [VxWorkspace](packages-apple/vx-workspace)      | macOS         | Window layout, Space picker, panes and drag |
+| Swift product                                   | Platforms     | Purpose                                                  |
+| ----------------------------------------------- | ------------- | -------------------------------------------------------- |
+| [VxAbout](packages-apple/vx-about)              | macOS and iOS | About, credits, app icons and release notes              |
+| [VxAgents](packages-apple/vx-agents)            | macOS         | Loopback MCP, client setup and permission views          |
+| [VxBenchmark](packages-apple/vx-benchmark)      | macOS and iOS | Performance metrics and Python tools                     |
+| [VxBrand](packages-apple/vx-brand)              | macOS and iOS | Vezham mark and attribution                              |
+| [VxCanvas](packages-apple/vx-canvas)            | macOS and iOS | Boards, cards, strokes and Mac export views              |
+| [VxCommands](packages-apple/vx-commands)        | macOS and iOS | Commands, search ranking and calculation                 |
+| [VxLab](packages-apple/vx-lab)                  | macOS Debug   | Local UI automation and sample servers                   |
+| [VxMarkup](packages-apple/vx-markup)            | macOS and iOS | Annotations and geometry, with PNG and PDF export on Mac |
+| [VxMembership](packages-apple/vx-membership)    | macOS and iOS | Membership cards and optional CloudKit sync              |
+| [VxOnboarding](packages-apple/vx-onboarding)    | macOS and iOS | Setup progress, category selection and import summary    |
+| [VxSettings](packages-apple/vx-settings)        | macOS and iOS | Navigation, search, appearance, reordering and updates   |
+| [VxShare](packages-apple/vx-share)              | macOS and iOS | Encrypted snapshot sharing                               |
+| [VxShortcuts](packages-apple/vx-shortcuts)      | macOS         | Key capture, presets, conflict handling and persistence  |
+| [VxSync](packages-apple/vx-sync)                | macOS and iOS | Folder and private CloudKit sync with merge rules        |
+| [VxUI](packages-apple/vx-ui)                    | macOS and iOS | Motion, gradients and adaptive controls                  |
+| [VxUpdates](packages-apple/vx-updates)          | macOS         | Sparkle update controls                                  |
+| [VxVideoPlayer](packages-apple/vx-video-player) | macOS         | Playback and timeline views                              |
+| [VxWorkspace](packages-apple/vx-workspace)      | macOS and iOS | Desktop and adaptive mobile workspaces, panes and drag   |
 
 The standalone VxShare and VxBenchmark packages also support macOS 14 and iOS 17. VxUpdates uses Sparkle. Select it only for compatible Mac distribution targets. Use a single source for each module in an app.
 

@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "VxWorkspace",
-    platforms: [.macOS("26.0")],
+    platforms: [.macOS("26.0"), .iOS("26.0")],
     products: [.library(name: "VxWorkspace", targets: ["VxWorkspace"])],
     dependencies: [.package(path: "../vx-ui")],
     targets: [

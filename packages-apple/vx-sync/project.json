@@ -1,0 +1,22 @@
+{
+  "name": "vx-sync-apple",
+  "sourceRoot": "packages-apple/vx-sync/Sources",
+  "projectType": "library",
+  "tags": ["platform:macos", "platform:ios"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-sync",
+        "command": "swift build --scratch-path ../../dist/vx-sync-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-sync",
+        "command": "swift test --scratch-path ../../dist/vx-sync-apple-tests"
+      }
+    }
+  }
+}

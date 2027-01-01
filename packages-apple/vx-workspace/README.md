@@ -1,6 +1,6 @@
 # VxWorkspace
 
-A SwiftUI and AppKit workspace for macOS 26. Add the `VxWorkspace` product from `vx-apple-pkgs`. The product uses `VxUI`. It has no browser model, document store, network client or lab server.
+A SwiftUI workspace for macOS 26 and iOS 26, with AppKit controls on macOS. Add the `VxWorkspace` product from `vx-apple-pkgs`. The product uses `VxUI`. It has no browser model, document store, network client or lab server.
 
 ## Use an editor instead of a web page
 
@@ -45,3 +45,11 @@ The [editor test](Tests/VxWorkspaceTests/EditorTests.swift) compiles an independ
 - `WorkspaceSidebar` watches the live pointer and holds a transient sidebar during menus, drags or editing. Use `holdOpen` for active drafts. `WorkspaceCanvas` accepts `popoverOpen` and `dragging` for equivalent horizontal behavior. Its gutter applies to both the content and the floating bar. Pass the live full-screen state so the canvas can detect when the pointer returns from the system title bar.
 
 Run `pnpm nx run vx-workspace-apple:test-swift` from the package repository.
+
+## Adaptive mobile windows
+
+WorkspaceAdaptiveLayout selects the wide layout when the host detects a vertical bar or an iPad is in landscape. A keyboard should leave the selected layout unchanged. Supply the native display state on a folding device. WorkspaceMobileSidebar handles transitions between docked and floating presentation. WorkspaceMobileSplit takes the app's items and a view builder for each pane. Keep the editor or WebKit session in the app so a presentation change does not recreate user data.
+
+## Desktop navigation and tools
+
+WorkspaceRecentPicker and WorkspaceRecentCycle support temporary selection, cycling in both directions and returning to the originating item. WorkspaceToolRegistry manages stable tool order and command visibility. The app supplies the tool views and persists its own preferences. Use WorkspaceToolRail to display the active tools. WorkspaceDrag, WorkspaceDragPreview and WorkspaceRowFrames handle positioning and scrolling. Validate a drop and mutate the app's records in the host.

@@ -11,6 +11,13 @@
         "cwd": "packages-apple/vx-benchmark"
       }
     },
+    "test-tools": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "python3 -B -m unittest discover -s Tests/Tools",
+        "cwd": "packages-apple/vx-benchmark"
+      }
+    },
     "test-swift": {
       "dependsOn": ["build"],
       "executor": "nx:run-commands",

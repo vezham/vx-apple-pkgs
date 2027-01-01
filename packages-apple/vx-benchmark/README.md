@@ -46,3 +46,9 @@ Use [vx-deployer’s reusable workflow](https://github.com/vezham/vx-deployer/bl
 4. Emit a paired JSON report like [Ark’s runner](https://github.com/vezham/vx-ark/blob/timeline/apps/ark/ArkBenchmarks/run.py). The shared checker requires matching candidate and baseline commits and versions, matching suite and case count, paired observations for every case, completion and no failures or confirmed regressions. The workflow saves partial reports for diagnosis.
 
 Use the **cold** option on the benchmark workflow to measure baseline compilation. Changing the suite schedule alone does not invalidate the baseline. The shared cache includes the driver’s Swift and shell files and benchmark.json. Include additional build inputs via the extra-inputs glob.
+
+### Host adapters
+
+Use simulator_runtime and launch_samples from vxbenchmark.py to select an available iOS runtime and check the expected number of launch measurements. Pass the project, scheme, product, test identifier, settings callback and a dedicated build directory to simulator_measurement. It verifies the app version and returns a runner tied to that build's single test manifest.
+
+apple_suite.py provides daytona_available, daytona_call and daytona_execute for pre-reserved runners. The app supplies the repository, permitted ref, suite budgets, script, environment prefix and report marker. Only the listed non-secret job values enter the guest. Use print_comparison for the shared comparison table. App-specific columns stay in the driver. These functions ship in the existing archive files.

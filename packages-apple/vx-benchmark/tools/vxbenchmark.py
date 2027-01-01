@@ -1,6 +1,8 @@
 """Collect VxBenchmark reports from isolated app runs. Python standard library only."""
 import json
 import math
+import plistlib
+import re
 import statistics
 import subprocess
 import threading
@@ -111,3 +113,43 @@ def paired_measurement(baseline, candidate, metrics, tolerance=.10, *, candidate
         if not pending:
             break
     return dict(pairs=pairs, tolerance=tolerance, confirmed=sorted(pending))
+
+
+def simulator_runtime(runtimes, minimum=26):
+    choices = [r for r in runtimes if r["isAvailable"] and ".iOS-" in r["identifier"]
+               and int(r["version"].split(".")[0]) >= minimum]
+    return max(choices, key=lambda r: tuple(map(int, r["version"].split("."))))
+
+
+def launch_samples(output, *, marker, count=3):
+    values = [float(v) for v in re.findall(re.escape(marker) + r"([\d.]+)", output)]
+    if len(values) != count or not values or min(values) <= 0:
+        raise ValueError(f"Expected {count} successful launches after warm-up")
+    return dict(samples=values, summary={"launch_ms": summarize(values)})
+
+
+def simulator_measurement(run, *, root, project, scheme, product, test, derived, version,
+                          samples, build_settings=lambda sdk: ()):
+    """Build an isolated test target once, pin its manifest and return a per-device runner."""
+    command = ["xcodebuild", "-project", project, "-scheme", scheme,
+               "-configuration", "Debug", "-derivedDataPath", str(derived),
+               "-only-testing:" + test, "-parallel-testing-enabled", "NO"]
+    sdk = run(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"])
+    settings = list(build_settings(tuple(map(int, sdk.split(".")))))
+    run(command + ["-quiet", "-destination", "generic/platform=iOS Simulator", "ARCHS=arm64",
+                   "CODE_SIGNING_ALLOWED=NO", *settings, "build-for-testing"], cwd=root)
+    info = derived / "Build/Products/Debug-iphonesimulator" / (product + ".app") / "Info.plist"
+    if plistlib.loads(info.read_bytes())["CFBundleShortVersionString"] != version:
+        raise ValueError("Unexpected simulator build version")
+
+    # The generated manifest pins the exact products we just verified. Supplying
+    # the project again would resolve all Swift packages on every single launch.
+    manifest, = (derived / "Build/Products").glob("*.xctestrun")
+
+    def measure(device):
+        output = run(["xcodebuild", "-xctestrun", str(manifest),
+                      "-destination", "platform=iOS Simulator,id=" + device,
+                      "-only-testing:" + test, "-parallel-testing-enabled", "NO",
+                      "test-without-building"], timeout=600, cwd=derived)
+        return samples(output)
+    return measure

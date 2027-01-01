@@ -1,0 +1,22 @@
+{
+  "name": "vx-markup-apple",
+  "sourceRoot": "packages-apple/vx-markup/Sources",
+  "projectType": "library",
+  "tags": ["platform:macos", "platform:ios"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-markup",
+        "command": "swift build --scratch-path ../../dist/vx-markup-apple"
+      }
+    },
+    "test-swift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages-apple/vx-markup",
+        "command": "swift test --scratch-path ../../dist/vx-markup-apple-tests"
+      }
+    }
+  }
+}
