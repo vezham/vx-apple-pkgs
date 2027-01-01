@@ -7,18 +7,15 @@ import UIKit
 public struct VxAppVersion: Sendable {
     public let version: String
     public let build: String?
-    private let displayName: String?
 
     public init(bundle: Bundle = .main) {
         self.init(version: bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
-                  build: bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
-                  displayName: bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
+                  build: bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
     }
 
-    init(version: String?, build: String?, displayName: String? = nil) {
+    init(version: String?, build: String?) {
         self.version = version.flatMap { $0.isEmpty ? nil : $0 } ?? "Unknown"
         self.build = build.flatMap { $0.isEmpty ? nil : $0 }
-        self.displayName = displayName
     }
 
     public var display: String { version + (build.map { " (\($0))" } ?? "") }
@@ -39,8 +36,7 @@ public struct VxAppVersion: Sendable {
         #else
         let architecture = "Unknown"
         #endif
-        // Development builds can already include their channel in the bundle display name.
-        var name = displayName ?? appName
+        var name = VxAppName(appName).full
         if let badge, !name.hasSuffix(" \(badge)") { name += " \(badge)" }
         return ["\(name) Version \(display)", detail, system, "Architecture: \(architecture)"]
             .compactMap { $0 }.joined(separator: "\n")

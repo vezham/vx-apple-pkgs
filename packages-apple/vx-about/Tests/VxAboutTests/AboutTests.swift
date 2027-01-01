@@ -2,6 +2,16 @@ import SwiftUI
 import Testing
 @testable import VxAbout
 
+@Test(arguments: ["Ark", "Notes", "Remainders"])
+func usesShortCommandsAndFullProductNames(_ name: String) {
+    let product = VxAppName(name)
+    #expect(product.short == name)
+    #expect(product.full == "Vezham \(name)")
+    #expect(product == VxAppName(product.full))
+    #expect(product.aboutTitle == "About \(name)")
+    #expect(product.settingsTitle == "My \(name)")
+}
+
 @Test func handlesMissingVersionMetadata() {
     #expect(VxAppVersion(version: "2.1", build: "15").display == "2.1 (15)")
     #expect(VxAppVersion(version: "2.1", build: nil).display == "2.1")
@@ -13,13 +23,13 @@ import Testing
 @Test func reportsOnlySuppliedAppDetails() {
     let version = VxAppVersion(version: "2.1", build: "15")
     let plain = version.report(appName: "Notes", badge: nil, detail: nil)
-    #expect(plain.hasPrefix("Notes Version 2.1 (15)\n"))
+    #expect(plain.hasPrefix("Vezham Notes Version 2.1 (15)\n"))
     #expect(plain.components(separatedBy: "\n").count == 3)
     #expect(plain.contains("\nArchitecture: "))
     let beta = version.report(appName: "Notes", badge: "Beta", detail: "Engine 11")
-    #expect(beta.hasPrefix("Notes Beta Version 2.1 (15)\nEngine 11\n"))
-    let dev = VxAppVersion(version: "2.1", build: "15", displayName: "Vezham Notes Dev")
-    #expect(dev.report(appName: "Notes", badge: "Dev", detail: nil).hasPrefix("Vezham Notes Dev Version"))
+    #expect(beta.hasPrefix("Vezham Notes Beta Version 2.1 (15)\nEngine 11\n"))
+    let dev = VxAppVersion(version: "2.1", build: "15")
+    #expect(dev.report(appName: "Vezham Notes Dev", badge: "Dev", detail: nil).hasPrefix("Vezham Notes Dev Version"))
 }
 
 #if os(macOS)

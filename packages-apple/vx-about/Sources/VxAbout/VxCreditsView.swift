@@ -25,10 +25,14 @@ public struct VxCreditsView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                #if os(iOS)
+                if let introduction { Text(introduction) }
+                #else
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Credits").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                     if let introduction { Text(introduction) }
                 }
+                #endif
                 if !notices.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Third-party licences").font(.title2.bold()).accessibilityAddTraits(.isHeader)
@@ -54,5 +58,9 @@ public struct VxCreditsView: View {
             .frame(maxWidth: 800, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+        #if os(iOS)
+        .navigationTitle("Credits")
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }

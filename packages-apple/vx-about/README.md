@@ -21,7 +21,9 @@ struct AboutNotes: View {
 ```
 
 Use the view as the content of a Mac window or an iPhone or iPad navigation
-destination. The host provides its short product name. The view reads the
+destination. Pass the short name to `VxAboutView`. Use `VxAppName` for short menu and Settings titles
+such as About Notes and My Notes. The About heading and copied version report
+use the full name, Vezham Notes. The system app name stays Notes. The view reads the
 app icon, version and build from the host. Pass an `icon` to override the
 default. Use `VxAppVersion().display` to show the same version in Settings.
 
@@ -31,7 +33,7 @@ uses a different color scheme. A custom `icon` passed to About stays fixed.
 
 Optional inputs include a `badge` such as Dev or Beta, a `detail` such as an
 engine version, a GitHub `repository` URL and actions for `whatsNew` and
-`credits`. Omitted actions take no space. Links use SwiftUI’s `openURL`
+`credits`. What’s New, GitHub and Credits share a row above the Vezham footer and stack when space is tight. Omitted actions take no space. Links use SwiftUI’s `openURL`
 environment. Copy Version Info includes the app name, badge, version, detail,
 OS and architecture.
 

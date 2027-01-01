@@ -317,30 +317,46 @@ public struct VxUpdateNotice<Dismiss: View>: View {
 
 /// Insert in the app menu next to About. If no window can host a notice, open Settings.
 public struct VxUpdateMenuItems: View {
+    /// Builds without an updater can keep the app menu consistent without starting Sparkle.
+    public enum Unavailable: Sendable {
+        case hidden, disabled, openSettings
+    }
+
     private let updates: VxUpdater
+    private let unavailable: Unavailable
     private let keyWindow: @MainActor () -> UUID?
 
-    public init(updates: VxUpdater, keyWindow: @escaping @MainActor () -> UUID? = { nil }) {
+    public init(updates: VxUpdater, unavailable: Unavailable = .hidden,
+                keyWindow: @escaping @MainActor () -> UUID? = { nil }) {
         self.updates = updates
+        self.unavailable = unavailable
         self.keyWindow = keyWindow
     }
 
+    var canUseCheckCommand: Bool {
+        updates.isEnabled ? updates.canCheck : unavailable == .openSettings
+    }
+
+    func checkForUpdates() {
+        guard canUseCheckCommand else { return }
+        guard updates.isEnabled else { updates.openSettings(); return }
+        let window = keyWindow()
+        if window == nil { updates.openSettings() }
+        updates.checkForUpdates(in: window)
+    }
+
     public var body: some View {
-        if updates.isEnabled {
-            if updates.canRelaunch {
+        if updates.isEnabled || unavailable != .hidden {
+            if updates.isEnabled && updates.canRelaunch {
                 Button(updates.status == .retryRelaunch ? "Retry Relaunch" : "Relaunch Now") { updates.relaunchNow() }
                 RelaunchOptions(updates: updates)
-            } else if updates.status == .available {
+            } else if updates.isEnabled && updates.status == .available {
                 Button("Download \(updates.appName) \(updates.version)") { updates.download() }
-            } else if updates.busy {
+            } else if updates.isEnabled && updates.busy {
                 Button(updates.title) { updates.openSettings() }
             } else {
-                Button("Check for Updates…") {
-                    let window = keyWindow()
-                    if window == nil { updates.openSettings() }
-                    updates.checkForUpdates(in: window)
-                }
-                .disabled(!updates.canCheck)
+                Button("Check for Updates…", action: checkForUpdates)
+                    .disabled(!canUseCheckCommand)
             }
         }
     }

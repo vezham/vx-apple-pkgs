@@ -49,7 +49,9 @@ func makeUpdater(hasEdits: @escaping @MainActor () -> Bool,
 - Pass `.environment(updates)` to the main window and Settings. Overlay
   `VxUpdateNotice()` on the window. Only expose update pages, shortcuts
   and search destinations when `updates.isEnabled` is true.
-- Add `VxUpdateMenuItems(updates: updates)` to a `CommandGroup(after: .appInfo)`.
+- Add `VxUpdateMenuItems(updates: updates)` immediately after About in the app menu.
+  With Sparkle off, the command is hidden by default. Pass `unavailable: .disabled`
+  to show it dimmed or `unavailable: .openSettings` to explain availability in Settings.
   The supplied `openSettings` action should navigate to Software Update.
 - For multiple windows, give each notice a stable `window` UUID. Pass a
   `keyWindow` closure to the menu and a `noticeTarget` closure to the updater

@@ -12,6 +12,24 @@ import Testing
 }
 
 @MainActor
+@Test func unavailableUpdateCommandsRespectTheHostPolicy() {
+    var visits = 0
+    let updates = VxUpdater(enabled: false, appName: "Notes") { visits += 1 }
+    for policy in [VxUpdateMenuItems.Unavailable.hidden, .disabled] {
+        let menu = VxUpdateMenuItems(updates: updates, unavailable: policy)
+        #expect(!menu.canUseCheckCommand)
+        menu.checkForUpdates()
+    }
+    #expect(visits == 0)
+    let preview = VxUpdateMenuItems(updates: updates, unavailable: .openSettings)
+    #expect(preview.canUseCheckCommand)
+    preview.checkForUpdates()
+    #expect(visits == 1)
+    #expect(updates.status == .idle)
+    #expect(!updates.canCheck)
+}
+
+@MainActor
 @Test func disabledBuildNeverChecks() {
     let updater = VxUpdater(enabled: false, appName: "Notes", openSettings: {})
     updater.checkForUpdates(in: UUID())

@@ -64,7 +64,7 @@ public struct VxAboutView: View {
                     .frame(width: 64, height: 64)
                     .accessibilityHidden(true)
                 HStack(spacing: 6) {
-                    Text(appName).font(.title2.bold())
+                    Text(VxAppName(appName).full).font(.title2.bold())
                     if let badge {
                         Text(badge).font(.caption.bold())
                             .padding(.horizontal, 6).padding(.vertical, 2)
@@ -78,12 +78,6 @@ public struct VxAboutView: View {
                     if let detail { Text(detail).foregroundStyle(.primary.opacity(0.74)) }
                 }
                 .textSelection(.enabled)
-                if let whatsNew {
-                    Button("What’s New", action: whatsNew)
-                        #if os(macOS)
-                        .buttonStyle(.link)
-                        #endif
-                }
             }
 
             Button(action: copyVersion) {
@@ -104,17 +98,11 @@ public struct VxAboutView: View {
             }
 
             VStack(spacing: 12) {
-                if repository != nil || credits != nil {
-                    HStack(spacing: 8) {
-                        if let repository { Link("GitHub", destination: repository) }
-                        if repository != nil && credits != nil {
-                            Text("·").foregroundStyle(.secondary).accessibilityHidden(true)
-                        }
-                        if let credits { Button("Credits", action: credits) }
+                if whatsNew != nil || repository != nil || credits != nil {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { links(inline: true) }.fixedSize(horizontal: true, vertical: false)
+                        VStack(spacing: 12) { links(inline: false) }
                     }
-                    #if os(macOS)
-                    .buttonStyle(.link)
-                    #endif
                 }
                 Link(destination: Vezham.website) {
                     HStack(spacing: 5) {
@@ -125,11 +113,32 @@ public struct VxAboutView: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                #if os(macOS)
+                .pointerStyle(.link)
+                #endif
                 .help("Visit vezham.com")
             }
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 22)
+    }
+
+    @ViewBuilder private func links(inline: Bool) -> some View {
+        if let whatsNew {
+            Button("What’s New", action: whatsNew).aboutLinkStyle()
+        }
+        if let repository {
+            if inline && whatsNew != nil { separator }
+            Link("GitHub", destination: repository).aboutLinkStyle()
+        }
+        if let credits {
+            if inline && (whatsNew != nil || repository != nil) { separator }
+            Button("Credits", action: credits).aboutLinkStyle()
+        }
+    }
+
+    private var separator: some View {
+        Text("·").foregroundStyle(.secondary).accessibilityHidden(true)
     }
 
     private func copyVersion() {
@@ -171,3 +180,27 @@ public struct VxAboutView: View {
     }
     #endif
 }
+
+private extension View {
+    func aboutLinkStyle() -> some View {
+        #if os(macOS)
+        self.buttonStyle(.link).pointerStyle(.link)
+        #else
+        self
+        #endif
+    }
+}
+
+#if os(macOS)
+public extension Scene {
+    /// Use the product heading inside the window as its only visible title.
+    func vxAboutWindowStyle() -> some Scene {
+        windowStyle(.hiddenTitleBar)
+            .windowResizability(.contentSize)
+            .windowBackgroundDragBehavior(.enabled)
+            .defaultPosition(.center)
+            .restorationBehavior(.disabled)
+            .commandsRemoved()
+    }
+}
+#endif

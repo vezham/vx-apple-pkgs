@@ -6,21 +6,19 @@ public struct SettingsWindow<Icon: View, Background: View, Detail: View>: View {
     @Binding private var navigation: SettingsNavigation
     private let searchFocus: FocusState<Bool>.Binding
     private let catalog: SettingsCatalog
-    private let appName: String
     private let appPane: String
     private let icon: () -> Icon
     private let background: () -> Background
     private let destination: (String) -> Detail
 
     public init(navigation: Binding<SettingsNavigation>, searchFocus: FocusState<Bool>.Binding,
-                catalog: SettingsCatalog, appName: String, appPane: String = "app",
+                catalog: SettingsCatalog, appPane: String = "app",
                 @ViewBuilder icon: @escaping () -> Icon,
                 @ViewBuilder background: @escaping () -> Background = { EmptyView() },
                 @ViewBuilder destination: @escaping (String) -> Detail) {
         _navigation = navigation
         self.searchFocus = searchFocus
         self.catalog = catalog
-        self.appName = appName
         self.appPane = appPane
         self.icon = icon
         self.background = background
@@ -38,10 +36,7 @@ public struct SettingsWindow<Icon: View, Background: View, Detail: View>: View {
                             selectedCategory: selected, matches: results) { pane, active in
                 if pane.id == appPane {
                     icon().frame(width: 32, height: 32)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(pane.title).fontWeight(.semibold)
-                        Text(appName).font(.caption).foregroundStyle(.secondary)
-                    }
+                    Text(pane.title).fontWeight(.semibold)
                 } else {
                     pane.icon
                     Text(pane.title).fontWeight(active ? .semibold : .regular)
