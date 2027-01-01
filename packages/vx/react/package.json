@@ -1,6 +1,6 @@
 {
   "name": "@vx/react",
-  "version": "27.3.0",
+  "version": "27.4.0",
   "private": true,
   "exports": {
     "./package.json": "./package.json",

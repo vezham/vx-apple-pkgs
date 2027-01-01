@@ -1,3 +1,13 @@
+## 27.4.0 (2027-01-01)
+
+### 🚀 Features
+
+- **vx-lab-apple,vx-workspace-apple:** share window layouts, lab tools and app controls ([8013253](https://github.com/vezham/vx-apple-pkgs/commit/8013253))
+
+### ❤️ Thank You
+
+- vx-vigneshwaran
+
 ## 27.3.0 (2026-12-31)
 
 ### 🚀 Features
