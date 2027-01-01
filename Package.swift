@@ -33,7 +33,7 @@ let package = Package(
             name: module.name,
             dependencies: module.dependencies,
             path: "\(root)/Sources/\(module.name)",
-            resources: module.name == "VxBrand" ? [.process("Resources")] : []
+            resources: ["VxBrand", "VxUI"].contains(module.name) ? [.process("Resources")] : []
         )
         if module.name == "VxBrand" { return [library] }
         let tests = Target.testTarget(

@@ -43,6 +43,7 @@ Update the root and standalone manifests together when adding a target, resource
 - Use VxReleaseHistory(bundle:resource:) with a Markdown file in the app bundle. A level-two heading starts each release. VxReleaseHistoryPage shows the full history. VxReleaseNotes presents the latest entries on macOS and calls the app’s navigation handler.
 - Store SettingsNavigation in SwiftUI state. Pass the parent pane when restoring a nested destination. Build a SettingsSearchIndex from the app’s pane tree and aliases. Typing updates one search visit, including its scope and selected result. SettingsSearchResults displays matches and SettingsHistoryControls adds Mac toolbar navigation. Keep pane definitions, searchable content and routing in the app.
 - On macOS use KeyCombo(event:) for capture, display for a label and keyboardShortcut for SwiftUI. The app owns conflict checks and reserved keys.
+- `VxIconPicker` searches emoji and SF Symbols. It returns `emoji:` or `symbol:` values and returns nil on reset. `VxIcon` also accepts raw glyphs and symbol names. Its `menuLabel` keeps icons aligned in native macOS menus. The Unicode catalog and license ship with the VxUI resource bundle.
 - VxUI includes VxMotion, VxGradient, VxGradientEditor and DeferredMenuContent. WindowButtons, MacHoverArea and tooltips require macOS. Use VxPostureReader on iOS to respond to size class changes. The same view handles regular-width iPad layouts and folding devices.
 
 ### Shared controls

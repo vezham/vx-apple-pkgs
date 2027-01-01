@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS("26.0"), .iOS("26.0")],
     products: [.library(name: "VxUI", targets: ["VxUI"])],
     targets: [
-        .target(name: "VxUI"),
+        .target(name: "VxUI", resources: [.process("Resources")]),
         .testTarget(name: "VxUITests", dependencies: ["VxUI"])
     ]
 )

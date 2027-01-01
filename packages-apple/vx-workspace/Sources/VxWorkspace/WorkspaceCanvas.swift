@@ -17,6 +17,7 @@ public struct WorkspaceCanvas<Content: View, Bar: View>: View {
     private var edge: WorkspaceEdge { layout.edge }
     private var isShowing: Bool { layout.floatingBar && (revealing || popoverOpen || dragging) }
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @State private var floatingBarHeight: CGFloat = 0
     @State private var tabBarAnchor = Anchor()
     private final class Anchor { weak var view: NSView? }
 
@@ -41,13 +42,12 @@ public struct WorkspaceCanvas<Content: View, Bar: View>: View {
             content(isShowing)
             if edge == .bottom && layout.docked { bar(false, false) }
         }
-        .padding(.leading, layout.leadingInset ? gutter : 0)
-        .padding(.trailing, layout.trailingInset ? gutter : 0)
         .overlay(alignment: edge == .top ? .top : .bottom) {
             if layout.floatingBar {
                 VStack(spacing: 0) {
                     if isShowing {
                         bar(edge == .top, true)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { floatingBarHeight = $0 }
                             .background {
                                 if glass && !reduceTransparency {
                                     // Keep text in the content underneath from showing through the strip.
@@ -78,6 +78,18 @@ public struct WorkspaceCanvas<Content: View, Bar: View>: View {
                 }
             }
         }
+        .background {
+            // The full-screen title bar can consume the strip's exit event.
+            // Track the area below it without intercepting clicks in the content.
+            if layout.floatingBar && edge == .top && fullScreen && floatingBarHeight > 0 {
+                MacHoverArea { inside in
+                    if inside { revealing = false }
+                }
+                .padding(.top, floatingBarHeight)
+            }
+        }
+        .padding(.leading, layout.leadingInset ? gutter : 0)
+        .padding(.trailing, layout.trailingInset ? gutter : 0)
         .onChange(of: edge) { revealing = false }
         .onChange(of: layout.docked) { revealing = false }
     }
