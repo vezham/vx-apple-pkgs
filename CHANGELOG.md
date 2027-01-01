@@ -1,3 +1,15 @@
+## 27.6.0 (2027-01-01)
+
+### 🚀 Features
+
+- **vx-about-apple,vx-settings-apple,vx-updates-apple:** share app naming and About layout ([d714a06](https://github.com/vezham/vx-apple-pkgs/commit/d714a06))
+- **workspace:** share editor navigation, settings and shortcut controls ([05bf929](https://github.com/vezham/vx-apple-pkgs/commit/05bf929))
+- **workspace:** share document storage, Space copy review and settings controls ([37580fe](https://github.com/vezham/vx-apple-pkgs/commit/37580fe))
+
+### ❤️ Thank You
+
+- vx-vigneshwaran
+
 ## 27.5.0 (2027-01-01)
 
 ### 🚀 Features
