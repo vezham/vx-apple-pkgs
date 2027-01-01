@@ -1,4 +1,5 @@
 #if os(macOS)
+import Foundation
 import Testing
 @testable import VxWorkspace
 
@@ -18,6 +19,25 @@ struct SpaceSwipeTests {
             pages.first { $0.id == selectedSpaceID + step }
         }
         func selectSpace(_ space: Page) { selectedSpaceID = space.id }
+    }
+
+    @Test func swipeFromOverviewAndBackWithoutWrapping() {
+        let window = EditorPages<Int>()
+        window.pages = [nil, 1, 2].map(EditorPages<Int>.Page.init)
+        var selections: [Int?] = []
+        window.select = { selections.append($0) }
+        window.reduceSpaceMotion = true
+        let swipe = WorkspaceSpaceSwipe<EditorPages<Int>>()
+        swipe.width = 175
+        for delta: CGFloat in [125, -125, -125, -125, 125, 125, 125] {
+            swipe.track(delta, in: window)
+            swipe.release(delta, velocity: 0, cancelled: false, in: window)
+        }
+        #expect(selections == [1, 2, 1, nil])
+        swipe.track(-120, in: window)
+        window.pages.remove(at: 1)
+        swipe.release(-120, velocity: 0, cancelled: false, in: window)
+        #expect(selections.count == 4)
     }
 
     @Test func reversalCancellationAndBounds() {

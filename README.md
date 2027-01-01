@@ -55,8 +55,8 @@ Update the root and standalone manifests together when adding a target, resource
 ### Shared controls
 
 - Add `GlassTabs` and `HorizontalSwipeArea` from `VxUI` to a view. Horizontal swiping is a macOS control. The app owns its selection, page transitions and content.
-- Use `VxSettings` for the Mac `SettingsSidebar`, `SettingsLinkSection` and `settingsWindowSize()`. Each app provides its own pane tree, icons, search terms and routes. Standalone scrolling panes can use `settingsPaneHeight(maximum:)`.
-- `VxShortcuts.ShortcutRecorder` accepts the current keys, a reserved set, optional standalone keys and callbacks. The host app resolves conflicts and persists assignments.
+- `VxSettings.SettingsCatalog` drives a `SettingsWindow` from grouped panes, aliases and a restored selection. Compose the membership card, version and optional updater with `SettingsAppPage`. Lower-level controls include `SettingsSidebar`, `SettingsLinkSection` and `settingsWindowSize()`. Each app provides its own pane tree, icons, search terms and routes. Standalone scrolling panes can use `settingsPaneHeight(maximum:)`.
+- `VxShortcuts.ShortcutRecorder` accepts the current keys, a reserved set, optional standalone keys and callbacks. Use `WorkspaceShortcutStore` with a `WorkspaceShortcutCommand` enum and `WorkspaceShortcutEditor` for editable shortcuts. Hosts with dynamic targets or custom presets can use `ShortcutConfiguration` directly and persist the resulting overrides in their own suite.
 - Link [VxLab](packages-apple/vx-lab) only to a separate macOS Debug harness. That target owns test data, custom commands and ports.
 
 ## License

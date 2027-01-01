@@ -2,10 +2,11 @@
 import SwiftUI
 
 /// Search, keyboard navigation and creation. The host owns the Space model and commands.
-public struct WorkspaceSpacePicker<Item: Identifiable, Icon: View, Marker: View>: View where Item.ID == UUID {
+public struct WorkspaceSpacePicker<Item: Identifiable, Icon: View, Marker: View>: View where Item.ID: Sendable {
     let spaces: [Item]
-    let currentID: UUID
+    let currentID: Item.ID
     let canCreate: Bool
+    let itemName: String
     let name: (Item) -> String
     let shortcut: (Item) -> String?
     let newShortcut: String?
@@ -16,7 +17,8 @@ public struct WorkspaceSpacePicker<Item: Identifiable, Icon: View, Marker: View>
     let icon: (Item) -> Icon
     let newMarker: () -> Marker
 
-    public init(_ spaces: [Item], currentID: UUID, canCreate: Bool = true, name: @escaping (Item) -> String,
+    public init(_ spaces: [Item], currentID: Item.ID, canCreate: Bool = true,
+                itemName: String = "Space", name: @escaping (Item) -> String,
                 shortcut: @escaping (Item) -> String? = { _ in nil }, newShortcut: String? = nil,
                 newSymbol: String = "rectangle.stack.badge.plus", select: @escaping (Item) -> Void,
                 create: @escaping (String) -> Void, dismiss: @escaping () -> Void,
@@ -25,6 +27,7 @@ public struct WorkspaceSpacePicker<Item: Identifiable, Icon: View, Marker: View>
         self.spaces = spaces
         self.currentID = currentID
         self.canCreate = canCreate
+        self.itemName = itemName
         self.name = name
         self.shortcut = shortcut
         self.newShortcut = newShortcut
@@ -41,7 +44,7 @@ public struct WorkspaceSpacePicker<Item: Identifiable, Icon: View, Marker: View>
     @FocusState private var searching: Bool
 
     private enum Choice: Hashable {
-        case space(UUID), newSpace
+        case space(Item.ID), newSpace
     }
 
     private var term: String { filter.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -66,9 +69,9 @@ public struct WorkspaceSpacePicker<Item: Identifiable, Icon: View, Marker: View>
         VStack(spacing: 5) {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(!canCreate ? "Filter Spaces…" : "Filter or create…", text: $filter)
+                TextField(!canCreate ? "Filter \(itemName)s…" : "Filter or create…", text: $filter)
                     .textFieldStyle(.plain)
-                    .accessibilityLabel("Filter Spaces")
+                    .accessibilityLabel("Filter \(itemName)s")
                     .focused($searching)
                     .onSubmit { activate(selection) }
                     .onKeyPress(.upArrow, phases: [.down, .repeat]) { _ in move(-1); return .handled }
@@ -108,11 +111,11 @@ public struct WorkspaceSpacePicker<Item: Identifiable, Icon: View, Marker: View>
                 }
             }
             if items.isEmpty {
-                Text("No matching Spaces").foregroundStyle(.secondary).padding(.vertical, 8)
+                Text("No matching \(itemName)s").foregroundStyle(.secondary).padding(.vertical, 8)
             }
             if items.contains(.newSpace) {
                 if !rows.isEmpty { Divider() }
-                row(.newSpace, title: term.isEmpty ? "New Space…" : "New Space “\(term)”",
+                row(.newSpace, title: term.isEmpty ? "New \(itemName)…" : "New \(itemName) “\(term)”",
                     shortcut: newShortcut) {
                     Image(systemName: newSymbol)
                 }

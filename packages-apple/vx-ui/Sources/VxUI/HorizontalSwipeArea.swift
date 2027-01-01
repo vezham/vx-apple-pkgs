@@ -79,8 +79,11 @@ public struct HorizontalSwipeArea: NSViewRepresentable {
         /// Returns true when horizontal navigation consumes the event.
         public func handle(_ event: NSEvent) -> Bool {
             guard let window, event.window === window else { return false }
-            let visible = !isHiddenOrHasHiddenAncestor && !visibleRect.isEmpty
-            let inside = visible && visibleRect.contains(convert(event.locationInWindow, from: nil))
+            // SwiftUI can host this probe in an unclipped container whose visibleRect spans
+            // the entire window. Only claim gestures starting on the control itself.
+            let area = bounds.intersection(visibleRect)
+            let visible = !isHiddenOrHasHiddenAncestor && !area.isEmpty
+            let inside = visible && area.contains(convert(event.locationInWindow, from: nil))
             let phase = event.phase
             if phase.contains(.began) {
                 // A new gesture anywhere releases ownership of momentum from the previous gesture.

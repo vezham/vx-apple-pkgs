@@ -1,8 +1,24 @@
 # VxWorkspace
 
-A SwiftUI workspace for macOS 26 and iOS 26, with AppKit controls on macOS. Add the `VxWorkspace` product from `vx-apple-pkgs`. The product uses `VxUI`. It has no browser model, document store, network client or lab server.
+A SwiftUI workspace for macOS 26 and iOS 26, with AppKit controls on macOS. Add the `VxWorkspace` product from `vx-apple-pkgs`. The product depends on `VxUI` and `VxCommands`. It has no browser model, document store, network client or lab server.
 
-## Use an editor instead of a web page
+## Editor workspaces
+
+On macOS use `WorkspaceEditor` for a single SwiftUI scene with docked and hover-revealed bars on all four edges. Provide a `WorkspaceCollection` model with a stable ID, name, icon and tint. Supply collection selection, search, create actions and the four view builders for the collection menu, sidebar rows, horizontal tabs and editor. Give each tab a view ID matching its selection. The menu receives a Boolean indicating a horizontal layout.
+
+Pass a `WorkspaceCollectionNavigation` to `WorkspaceEditor`. The overview precedes the user’s collections and has a nil ID. Swipe over a side column or the selector in a horizontal bar to change collections. The tab strip keeps its horizontal scrolling. Use the focused `workspaceCollectionActions` to route keyboard commands. To allow reordering, supply `move` and set `fixedPrefix` to the count of permanent leading items.
+
+For touch, attach `workspaceCollectionSwipes` only to the expanded sidebar’s collection rows. Compact screens retain native Back and row swipe actions.
+
+The editor uses the host app's defaults for `sidebar.position`, `sidebar.docked`, `sidebar.width`, `glass` and `sidebar.tinted`. Select the edge and docking behavior with `VxSettings.SettingsTabLayout` and `VxSettings.SettingsSidebarBehavior`. A host with per-window preferences can compose the lower-level controls below.
+
+On iOS put `WorkspaceMobileEditor` inside a `VxPostureReader`. The host supplies its compact navigation and keeps document selection above both layouts. The wide editor respects the system safe area and shares the `sidebar.docked` preference. Web content using `WorkspaceMobileSidebar` directly can continue to extend under the bars.
+
+## Quick Open
+
+Present `WorkspaceQuickOpen` with an ordered array of `WorkspaceDestination` values. Their stable IDs identify actions independently of display titles. Later registrations replace the action and metadata for an ID in place. `WorkspaceQuickOpenIndex` searches titles and subtitles. Apps with custom async ranking can render `WorkspaceCommandResults` with their own header and row, and retain their keyboard and context menu handlers.
+
+## Custom window composition
 
 Give each window its own `@Observable` object conforming to `WorkspaceSidebarWindow`. Store its current edge, docking state, widths and selected document there. Set `nsWindow` weakly from the hosting window so the hover tracker can check pointer position. Use `WorkspaceWindow` alone for a window without a floating sidebar.
 
@@ -36,7 +52,7 @@ The [editor test](Tests/VxWorkspaceTests/EditorTests.swift) compiles an independ
 
 ## Integration points
 
-- Use `WorkspaceSpacePicker` for filtering, keyboard selection and naming a new Space. `WorkspaceSpaceMenu` forwards rename, icon, theme, manage and delete actions. The app supplies its model, permission checks and confirmation UI. Route Manage to the appropriate `VxSettings` destination.
+- Use `WorkspaceSpacePicker` for filtering, keyboard selection and naming a new Space. The current ID can also be a stable enum value for a smart view, folder or list. Set `itemName` to match the host app. `WorkspaceSpaceMenu` forwards rename, icon, theme, manage and delete actions. The app supplies its model, permission checks and confirmation UI. Route Manage to the appropriate `VxSettings` destination.
 - Use `WorkspaceToolsPanel` for an optional inspector and `WorkspaceCommandPalette` for a window or pane-relative command panel. Use `WorkspaceCommandField` for focus, inline completions, keyboard navigation, submission and cancellation. Provide tools, results, shortcuts and any contextual paste action. The host validates the pasteboard when the menu opens and again before acting. Native window buttons and hover tracking come from `VxUI`.
 - Bind `WorkspaceSpaceForm` to a draft name and supply the icon control. The form validates the name and handles Return and Escape. Supply additional fields, a footer or an extra validation condition as needed. Save the draft only from the create callback.
 - Adopt `WorkspaceSpaceNavigation` on the window model. Connect a per-window `WorkspaceSpaceSwipe` to the change and end callbacks of `HorizontalSwipeArea`. Render the content and a read-only neighbor preview in `WorkspaceSpacePages`. Call `reset()` on disappearance. The [swipe tests](Tests/VxWorkspaceTests/SpaceSwipeTests.swift) show a notebook model.

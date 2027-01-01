@@ -23,7 +23,7 @@ let modules: [(name: String, folder: String, dependencies: [Target.Dependency])]
         .product(name: "Sparkle", package: "Sparkle", condition: .when(platforms: [.macOS]))
     ]),
     ("VxVideoPlayer", "vx-video-player", []),
-    ("VxWorkspace", "vx-workspace", ["VxUI"])
+    ("VxWorkspace", "vx-workspace", ["VxUI", "VxCommands"])
 ]
 
 let package = Package(

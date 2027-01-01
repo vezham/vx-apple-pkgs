@@ -1,6 +1,12 @@
 #if os(iOS)
 import SwiftUI
 
+public enum WorkspaceMobileLayout {
+    public static func sidebarEdge(opposite verticalBar: HorizontalEdge?) -> HorizontalEdge {
+        verticalBar == .leading ? .trailing : .leading
+    }
+}
+
 public struct WorkspaceAdaptiveLayout<Wide: View, Portrait: View>: View {
     let hasVerticalBar: Bool
     let wide: () -> Wide

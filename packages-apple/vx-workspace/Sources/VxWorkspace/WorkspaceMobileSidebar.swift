@@ -35,8 +35,10 @@ public struct WorkspaceMobileSidebar<Sidebar: View, Content: View>: View {
     private var sign: CGFloat { edge == .leading ? 1 : -1 }
 
     let tintOpacity: Double
+    private let verticalEdges: Edge.Set
 
     public init(isDocked: Bool, edge: HorizontalEdge, width: CGFloat = 288, tint: Color, gradient: VxGradient? = nil, tintOpacity: Double = 0.08,
+                extendsUnderBars: Bool = true,
          @ViewBuilder sidebar: @escaping () -> Sidebar, @ViewBuilder content: @escaping () -> Content) {
         self.isDocked = isDocked
         self.edge = edge
@@ -44,6 +46,7 @@ public struct WorkspaceMobileSidebar<Sidebar: View, Content: View>: View {
         self.gradient = gradient
         self.tint = tint
         self.tintOpacity = tintOpacity
+        verticalEdges = extendsUnderBars ? .vertical : []
         self.sidebar = sidebar
         self.content = content
         _laidOutDocked = State(initialValue: isDocked)
@@ -66,7 +69,7 @@ public struct WorkspaceMobileSidebar<Sidebar: View, Content: View>: View {
                 .padding(.vertical, cardInset)
                 .frame(width: width)
                 .frame(maxHeight: .infinity)
-                .ignoresSafeArea(.all, edges: .vertical)
+                .ignoresSafeArea(.all, edges: verticalEdges)
                 .offset(x: isDocked ? 0 : -(width + 16) * sign)
                 .allowsHitTesting(isDocked)
         }
@@ -87,7 +90,7 @@ public struct WorkspaceMobileSidebar<Sidebar: View, Content: View>: View {
             // Keeps the sliding page out of the vertical bar's strip.
             .clipped()
             // The card measures its margin from the screen, not from the safe area or the keyboard.
-            .ignoresSafeArea(.all, edges: .vertical)
+            .ignoresSafeArea(.all, edges: verticalEdges)
     }
 
     /// Slide the full-size page aside, then resize it to fit beside the sidebar.
