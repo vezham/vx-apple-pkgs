@@ -36,6 +36,7 @@ import Testing
     #expect(!updater.canCheck)
     #expect(updater.status == .idle)
     #expect(updater.title == "Notes")
+    #expect(updater.statusLinkText == "Local build")
     #expect(!updater.noticeVisible)
 }
 

@@ -1,5 +1,5 @@
-#if os(macOS)
 import SwiftUI
+#if os(macOS)
 
 /// The app supplies the live appearance binding and applies changes to its windows.
 public struct SettingsAppearance: View {
@@ -165,6 +165,8 @@ public struct SettingsSegments<Value: Hashable>: View {
     }
 }
 
+#endif
+
 public struct SettingsSyncRows: View {
     let folder: String?
     let status: String
@@ -205,4 +207,3 @@ public struct SettingsVersionRows: View {
         LabeledContent("Build", value: bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "Unknown").id("Build")
     }
 }
-#endif

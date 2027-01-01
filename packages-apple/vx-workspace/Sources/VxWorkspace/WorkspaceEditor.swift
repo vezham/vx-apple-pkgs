@@ -59,7 +59,7 @@ public struct WorkspaceAction: View {
 }
 
 /// Keep the editor inside the same SwiftUI scene so selection, undo and sheets survive every layout.
-public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, ScopeMenu: View, Rows: View, Tabs: View, Page: View>: View {
+public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, ScopeMenu: View, Rows: View, Tabs: View, Page: View, Notice: View>: View {
     let navigation: WorkspaceCollectionNavigation<Collection>
     private let move: ((Collection.ID, Collection.ID) -> Void)?
     private let fixedPrefix: Int
@@ -79,6 +79,8 @@ public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, Sc
     @ViewBuilder var rows: () -> Rows
     @ViewBuilder var tabs: () -> Tabs
     @ViewBuilder var page: () -> Page
+    @ViewBuilder var notice: () -> Notice
+    private let barHeight: CGFloat = 42
 
     private let defaultTint: Color
 
@@ -88,7 +90,8 @@ public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, Sc
                 createTitle: String, createSymbol: String, create: @escaping () -> Void,
                 quick: @escaping () -> Void, query: Binding<String>, activeTab: Tab?, popoverOpen: Bool = false,
                 @ViewBuilder scopeMenu: @escaping (Bool) -> ScopeMenu, @ViewBuilder rows: @escaping () -> Rows,
-                @ViewBuilder tabs: @escaping () -> Tabs, @ViewBuilder page: @escaping () -> Page) {
+                @ViewBuilder tabs: @escaping () -> Tabs, @ViewBuilder page: @escaping () -> Page,
+                @ViewBuilder notice: @escaping () -> Notice = { EmptyView() }) {
         self.navigation = navigation
         self.move = move
         self.fixedPrefix = fixedPrefix
@@ -106,6 +109,7 @@ public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, Sc
         self.rows = rows
         self.tabs = tabs
         self.page = page
+        self.notice = notice
     }
 
     @AppStorage("sidebar.position") private var position = "left"
@@ -128,15 +132,8 @@ public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, Sc
         HStack(spacing: 0) {
             if layout.sidebarVisible && edge == .left { column }
             WorkspaceCanvas(layout, revealing: $revealing, glass: glass, fullScreen: model.isFullScreen,
-                            popoverOpen: edge.isHorizontal && (searching || popoverOpen)) { _ in
-                page()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 12))
-                    .clipShape(.rect(cornerRadius: 12))
-                    .shadow(color: .black.opacity(0.1), radius: 3, y: 1)
-                    .padding(.leading, layout.leadingInset ? 6 : 0)
-                    .padding(.trailing, layout.trailingInset ? 6 : 0)
-                    .padding(.vertical, 6)
+                            popoverOpen: edge.isHorizontal && (searching || popoverOpen)) { showingBar in
+                editorPage(showingBar: showingBar)
             } bar: { _, _ in horizontalBar }
             if layout.sidebarVisible && edge == .right { column }
         }
@@ -154,7 +151,7 @@ public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, Sc
         .ignoresSafeArea()
         .onChange(of: docked, initial: true) { _, value in model.setSidebarDocked(value); reset() }
         .focusedSceneValue(\.workspaceCollectionActions, WorkspaceCollectionActions(
-            step: navigation.step, hasPrevious: current != nil, hasNext: collections.last?.id != current))
+            step: navigation.step, hasPrevious: navigation.order.first != current, hasNext: collections.last?.id != current))
         .onChange(of: navigation.order, initial: true) { _, ids in
             swipe.reset()
             pages.pages = ids.map(EditorPages<Collection.ID>.Page.init)
@@ -168,6 +165,23 @@ public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, Sc
         .onChange(of: edge) { _, _ in reset() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEnterFullScreenNotification)) { changeScreen($0) }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didExitFullScreenNotification)) { changeScreen($0) }
+    }
+
+    private func editorPage(showingBar: Bool) -> some View {
+        let bottom = showingBar && edge == .bottom ? barHeight : 0
+        let sidebar: CGFloat = model.isSidebarPeeking ? model.floatingSidebarWidth + 12 : 0
+        return page()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 12))
+            .clipShape(.rect(cornerRadius: 12))
+            .shadow(color: .black.opacity(0.1), radius: 3, y: 1)
+            .overlay(alignment: .bottomTrailing) {
+                notice().padding(10)
+                    .workspaceNoticeClearance(bottom: bottom, sidebar: sidebar, onRight: edge == .right)
+            }
+            .padding(.leading, layout.leadingInset ? 6 : 0)
+            .padding(.trailing, layout.trailingInset ? 6 : 0)
+            .padding(.vertical, 6)
     }
 
     private func reset() {
@@ -296,9 +310,26 @@ public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, Sc
         .background { swipeArea }
     }
 
+    @ViewBuilder private var spaceMenu: some View {
+        if !navigation.includesOverview, let item = collections.first(where: { $0.id == current }) {
+            Menu {
+                ForEach(collections) { space in
+                    Button { select(space.id) } label: {
+                        Label { Text(space.name) } icon: { VxIcon(space.icon) }
+                    }
+                }
+                Divider()
+                Button(addTitle, action: add)
+            } label: {
+                VxIcon(item.icon).help(item.name)
+            }.menuStyle(.borderlessButton).fixedSize().accessibilityLabel("Spaces")
+        }
+    }
+
     private var horizontalBar: some View {
         HStack(spacing: 6) {
             controls
+            spaceMenu
             // The rest of the strip scrolls tabs horizontally.
             switching { scopeMenu(true).frame(maxWidth: 152) }
                 .frame(maxWidth: 152).background { swipeArea }
@@ -316,7 +347,7 @@ public struct WorkspaceEditor<Collection: WorkspaceCollection, Tab: Hashable, Sc
             WorkspaceAction(title: "Quick Open", symbol: "command", run: quick)
             WorkspaceAction(title: "Settings", symbol: "gearshape") { openSettings() }
         }
-        .frame(height: 42).padding(.horizontal, 12)
+        .frame(height: barHeight).padding(.horizontal, 12)
         .gesture(WindowDragGesture())
     }
 }

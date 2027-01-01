@@ -1,6 +1,6 @@
 # VxWorkspace
 
-A SwiftUI workspace for macOS 26 and iOS 26, with AppKit controls on macOS. Add the `VxWorkspace` product from `vx-apple-pkgs`. The product depends on `VxUI` and `VxCommands`. It has no browser model, document store, network client or lab server.
+A SwiftUI workspace for macOS 26 and iOS 26, with AppKit controls on macOS. Add the `VxWorkspace` product from `vx-apple-pkgs`. The product depends on `VxUI`, `VxCommands` and `VxSync`. The host supplies its own document types, sync schema and storage location.
 
 ## Editor workspaces
 
@@ -13,6 +13,20 @@ For touch, attach `workspaceCollectionSwipes` only to the expanded sidebar’s c
 The editor uses the host app's defaults for `sidebar.position`, `sidebar.docked`, `sidebar.width`, `glass` and `sidebar.tinted`. Select the edge and docking behavior with `VxSettings.SettingsTabLayout` and `VxSettings.SettingsSidebarBehavior`. A host with per-window preferences can compose the lower-level controls below.
 
 On iOS put `WorkspaceMobileEditor` inside a `VxPostureReader`. The host supplies its compact navigation and keeps document selection above both layouts. The wide editor respects the system safe area and shares the `sidebar.docked` preference. Web content using `WorkspaceMobileSidebar` directly can continue to extend under the bars.
+
+## Spaces and split editors
+
+Use a stable ID for the first Space and persist a `WorkspaceLibrary` with the app’s content for each Space. Validate a decoded library with `isValid` before reading its active content. Keep a copy of the previous library when converting a single collection to Spaces.
+
+For optional folder sync, conform the app’s content to `WorkspaceContent`. Supply `records()` to `VxSync.WorkspaceFolderSync`, apply incoming records to a copy of the library and save that copy before replacing the live state. Use distinct namespaces for each app and separate sample data from personal data. The active Space, focused editor and split layout stay on the device.
+
+Use `WorkspaceSplitEditor` with the selected Space’s split and a stable ID for each editable item. In a narrow window the editor shows one pane with a picker and retains the arrangement for the wider window. On iPhone and iPad attach `workspacePaneToolbar` to each editor so only the active pane contributes actions to the shared navigation bar. Mac editors can keep their own controls inside each pane.
+
+## Shared controls and copies
+
+Use `WorkspaceStore` for local saves, recovery copies and optional folder sync. Bind the host’s collection editing UI to `WorkspaceGroup` and use `WorkspaceCollectionPicker` for selection. `WorkspaceNumberedCommands` routes shortcuts for the first nine items to the focused window. In VxSettings, use `WorkspaceSettings` to advertise only the pages and actions the app supports.
+
+Use `WorkspaceCopyReview` to preview a one-time JSON export. Resolve the selected Space by ID and construct a `WorkspaceSpaceCopy` from an explicit export model. Count only the included items. Omit private fields, deleted records and other Spaces. Return nil if the Space no longer exists. Sharing is unavailable for empty copies. The recipient gets a snapshot and receives no later edits.
 
 ## Quick Open
 

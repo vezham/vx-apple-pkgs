@@ -24,3 +24,21 @@ import VxSettings
     #expect(nav.page.scope == "general")
     #expect(nav.page.showingResults)
 }
+
+@Test func workspaceCapabilitiesFilterSearchAndMenus() {
+    let canvas = WorkspaceSettings(tabs: false, splitPanes: false, customizableTabs: true)
+    let simple = WorkspaceSettings.catalog([[canvas.interface(), canvas.spaces()]])
+    #expect(simple.index.matches("divider").isEmpty)
+    #expect(simple.index.matches("pane").isEmpty)
+    #expect(simple.index.matches("tabs").isEmpty)
+    #expect(simple.index.matches("sidebar position").first?.title == "Sidebar position")
+    #expect(!canvas.numberedItems)
+    let browser = WorkspaceSettings(customizableTabs: true)
+    let full = WorkspaceSettings.catalog([[browser.interface(extra: ["Bookmarks"]), browser.spaces()]],
+                                         aliases: ["Tab layout": "orientation"])
+    #expect(full.index.matches("customize tabs").first?.pane == "interface")
+    #expect(full.index.matches("orientation top").first?.title == "Tab layout")
+    #expect(full.index.matches("divider").first?.title == "Show divider handles")
+    #expect(full.index.matches("Bookmarks").count == 1)
+    #expect(full.index.matches("Control-1").first?.pane == "spaces")
+}

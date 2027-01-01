@@ -2,12 +2,27 @@ import SwiftUI
 
 /// A level-two Markdown heading starts each release. Keep the order of the source file.
 public struct VxReleaseHistory: Sendable {
+    public static let defaultTitle = "What’s New"
+
     public struct Release: Sendable, Equatable {
         public let title: String
         public let body: String
     }
 
     public let releases: [Release]
+
+    /// Record a first launch silently and present a changed version at most once.
+    public static func shouldPresentAfterUpdate(prefix: String = "releaseNotes",
+                                                defaults: UserDefaults = .standard,
+                                                version: String? = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) -> Bool {
+        guard let version, !version.isEmpty else { return false }
+        let key = prefix + ".lastSeenVersion"
+        let previous = defaults.string(forKey: key)
+        guard previous != version else { return false }
+        defaults.set(version, forKey: key)
+        let enabled = defaults.object(forKey: prefix + ".showAfterUpdates") as? Bool ?? true
+        return previous != nil && enabled
+    }
 
     public init(bundle: Bundle = .main, resource: String = "whats-new") {
         let text = bundle.url(forResource: resource, withExtension: "md")
@@ -56,7 +71,7 @@ public struct VxReleaseNotes: View {
     private let limit: Int
     private let viewAll: () -> Void
 
-    public init(title: String, history: VxReleaseHistory, limit: Int = 5, viewAll: @escaping () -> Void) {
+    public init(title: String = VxReleaseHistory.defaultTitle, history: VxReleaseHistory, limit: Int = 5, viewAll: @escaping () -> Void) {
         self.title = title
         self.history = history
         self.limit = max(0, limit)
@@ -66,7 +81,7 @@ public struct VxReleaseNotes: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(title).font(.title2.bold())
+                Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
@@ -87,7 +102,7 @@ public struct VxReleaseHistoryPage: View {
     private let title: String
     private let history: VxReleaseHistory
 
-    public init(title: String, history: VxReleaseHistory) {
+    public init(title: String = VxReleaseHistory.defaultTitle, history: VxReleaseHistory) {
         self.title = title
         self.history = history
     }

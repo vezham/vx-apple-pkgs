@@ -75,10 +75,14 @@ public struct SettingsWindow<Icon: View, Background: View, Detail: View>: View {
 public struct SettingsTabLayout: View {
     @Binding private var position: String
 
-    public init(position: Binding<String>) { _position = position }
+    private let title: String
+    public init(position: Binding<String>, title: String = "Tab layout") {
+        _position = position
+        self.title = title
+    }
 
     public var body: some View {
-        SettingsSegments("Tab layout", selection: $position, options: [
+        SettingsSegments(title, selection: $position, options: [
             ("top", "Above", "rectangle.topthird.inset.filled"),
             ("left", "Left", "sidebar.left"), ("right", "Right", "sidebar.right"),
             ("bottom", "Below", "rectangle.bottomthird.inset.filled")

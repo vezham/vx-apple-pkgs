@@ -47,8 +47,9 @@ func makeUpdater(hasEdits: @escaping @MainActor () -> Bool,
 ```
 
 - Pass `.environment(updates)` to the main window and Settings. Overlay
-  `VxUpdateNotice()` on the window. Only expose update pages, shortcuts
-  and search destinations when `updates.isEnabled` is true.
+  the window with a matching VxUpdateNotice. Use the same window ID for menu
+  checks. Development builds can expose the page with the openSettings policy.
+  The status link reads “Local build” and update controls remain disabled.
 - Add `VxUpdateMenuItems(updates: updates)` immediately after About in the app menu.
   With Sparkle off, the command is hidden by default. Pass `unavailable: .disabled`
   to show it dimmed or `unavailable: .openSettings` to explain availability in Settings.
@@ -65,13 +66,9 @@ Automatic Updates section contains the check switch, frequency picker
 and download switch. Turning off checks disables the two dependent controls.
 
 ```swift
-Form {
-    Section {
-        VxUpdateSettingsRow().id("Check for Updates…")
-    }
-    VxAutomaticUpdatesSection()
+VxSoftwareUpdatePage {
+    SettingsReleaseNotes(automatic: $showAfterUpdates) { showingNotes = true }
 }
-.formStyle(.grouped)
 ```
 
 Use `VxUpdateStatusLink { openSoftwareUpdate() }` in the app overview. This
@@ -79,8 +76,7 @@ compact row reads the same session. The supplied action should only navigate
 so Back returns to the overview without changing a download or install choice.
 Keep release notes in the host app.
 
-For search, index `VxAutomaticUpdatesSection.searchItems` with the Software
-Update page. Each title also identifies the corresponding control for
+Use `SettingsPane.softwareUpdate(id:)` from VxUpdates to register the nested page and its search items. Each title also identifies the corresponding control for
 `ScrollViewReader`. Restore the search and selection on Back and Forward. See
 [Ark's Settings](https://github.com/vezham/vx-ark/blob/timeline/apps/ark/Mac/Sources/Views/SettingsView.swift) and the
 [Mac QA checklist](https://github.com/vezham/vx-ark/blob/timeline/apps-docs/docs/content/docs/ark/mac-releases.mdx#testing-an-update).

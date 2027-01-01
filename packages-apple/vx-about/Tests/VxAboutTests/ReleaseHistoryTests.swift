@@ -8,3 +8,23 @@ import VxAbout
     #expect(VxReleaseHistory(markdown: "# Intro").releases.isEmpty)
     #expect(VxReleaseHistory(resource: "missing-qa-file").releases.isEmpty)
 }
+
+import Foundation
+
+@Test func updateNotesRespectFirstLaunchAndOptOut() throws {
+    let name = UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: name))
+    defer { defaults.removePersistentDomain(forName: name) }
+    func show(_ version: String) -> Bool {
+        VxReleaseHistory.shouldPresentAfterUpdate(prefix: "sample", defaults: defaults, version: version)
+    }
+    #expect(!show("1"))
+    #expect(!show("1"))
+    #expect(show("2"))
+    #expect(!show("2"))
+    defaults.set(false, forKey: "sample.showAfterUpdates")
+    #expect(!show("3"))
+    defaults.set(true, forKey: "sample.showAfterUpdates")
+    #expect(!show("3"))
+    #expect(show("4"))
+}

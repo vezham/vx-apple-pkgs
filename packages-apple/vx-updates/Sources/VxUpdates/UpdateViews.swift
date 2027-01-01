@@ -1,7 +1,10 @@
 import SwiftUI
 import VxAbout
+import VxSettings
 
 extension VxUpdater {
+    var statusLinkText: String { isEnabled ? compactStatus : "Local build" }
+
     var compactStatus: String {
         switch status {
         case .idle: "Check for Updates"
@@ -66,7 +69,7 @@ public struct VxUpdateStatusLink: View {
             HStack(spacing: 7) {
                 Text("Software Update")
                 Spacer()
-                Text(updates.compactStatus)
+                Text(updates.statusLinkText)
                     .foregroundStyle(.secondary)
                 Image(systemName: "chevron.right")
                     .foregroundStyle(.tertiary).accessibilityHidden(true)
@@ -75,7 +78,29 @@ public struct VxUpdateStatusLink: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Software Update")
-        .accessibilityValue(updates.compactStatus)
+        .accessibilityValue(updates.statusLinkText)
+    }
+}
+
+public extension SettingsPane {
+    @MainActor static func softwareUpdate(id: String = "softwareUpdate") -> Self {
+        Self(id: id, title: "Software Update", symbol: "arrow.triangle.2.circlepath",
+             color: .gray, items: ["Check for Updates…"] + VxAutomaticUpdatesSection.searchItems
+                + ["Show what’s new after updates", "What’s New…"])
+    }
+}
+
+/// The same service drives the settings page, app menu, status link and window notice.
+public struct VxSoftwareUpdatePage<Notes: View>: View {
+    @Environment(VxUpdater.self) private var updates
+    private let notes: () -> Notes
+
+    public init(@ViewBuilder notes: @escaping () -> Notes) { self.notes = notes }
+
+    public var body: some View {
+        SettingsUpdates { VxUpdateSettingsRow() } automatic: {
+            VxAutomaticUpdatesSection().disabled(!updates.isEnabled)
+        } notes: { notes() }
     }
 }
 
@@ -97,7 +122,10 @@ public struct VxUpdateSettingsRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(updates.title).font(.headline)
-                if updates.status == .downloading || updates.status == .preparing {
+                if !updates.isEnabled {
+                    Text("Software updates are unavailable in this local build.")
+                        .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                } else if updates.status == .downloading || updates.status == .preparing {
                     UpdateProgress()
                 } else {
                     detail.font(.subheadline).foregroundStyle(.secondary)
@@ -105,7 +133,7 @@ public struct VxUpdateSettingsRow: View {
                 }
             }
             Spacer(minLength: 4)
-            UpdateActions()
+            if updates.isEnabled { UpdateActions() }
         }
         .padding(.vertical, 3)
     }
@@ -306,9 +334,15 @@ public struct VxUpdateNotice<Dismiss: View>: View {
                 if let dismissButton {
                     dismissButton(updates.dismissNotice)
                 } else {
-                    Button("Dismiss notification", systemImage: "xmark", action: updates.dismissNotice)
-                        .labelStyle(.iconOnly)
-                        .help("Dismiss notification")
+                    Button(action: updates.dismissNotice) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 10, weight: .semibold))
+                            .frame(width: 24, height: 24)
+                            .background(.primary.opacity(0.08), in: Circle())
+                            .contentShape(Circle())
+                    }
+                    .accessibilityLabel("Dismiss notification")
+                    .help("Dismiss notification")
                 }
             }
         }

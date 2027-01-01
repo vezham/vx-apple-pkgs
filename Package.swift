@@ -19,11 +19,11 @@ let modules: [(name: String, folder: String, dependencies: [Target.Dependency])]
     ("VxShortcuts", "vx-shortcuts", []),
     ("VxUI", "vx-ui", []),
     ("VxUpdates", "vx-updates", [
-        "VxAbout",
+        "VxAbout", "VxSettings",
         .product(name: "Sparkle", package: "Sparkle", condition: .when(platforms: [.macOS]))
     ]),
     ("VxVideoPlayer", "vx-video-player", []),
-    ("VxWorkspace", "vx-workspace", ["VxUI", "VxCommands"])
+    ("VxWorkspace", "vx-workspace", ["VxUI", "VxCommands", "VxSync"])
 ]
 
 let package = Package(

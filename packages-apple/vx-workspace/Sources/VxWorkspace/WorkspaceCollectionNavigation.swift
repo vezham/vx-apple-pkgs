@@ -6,17 +6,19 @@ public struct WorkspaceCollectionNavigation<Collection: WorkspaceCollection> {
     let collections: [Collection]
     let current: Collection.ID?
     let overview: String
+    let includesOverview: Bool
     let select: (Collection.ID?) -> Void
 
-    public init(_ collections: [Collection], current: Collection.ID?, overview: String,
+    public init(_ collections: [Collection], current: Collection.ID?, overview: String, includesOverview: Bool = true,
                 select: @escaping (Collection.ID?) -> Void) {
         self.collections = collections
         self.current = current
         self.overview = overview
+        self.includesOverview = includesOverview
         self.select = select
     }
 
-    var order: [Collection.ID?] { [nil] + collections.map(\.id) }
+    var order: [Collection.ID?] { (includesOverview ? [nil] : []) + collections.map(\.id) }
 
     func step(_ delta: Int) {
         let ids = order

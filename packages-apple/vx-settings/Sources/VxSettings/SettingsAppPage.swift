@@ -2,20 +2,23 @@
 import SwiftUI
 
 /// Membership and the version share a consistent layout. Apps supply optional build
-/// metadata, an update link and their own sections without linking an updater here.
-public struct SettingsAppPage<Card: View, Header: View, Updates: View, Details: View>: View {
+/// metadata, an update link and About. Workspace or profile details follow About.
+public struct SettingsAppPage<Card: View, Header: View, Updates: View, About: View, Details: View>: View {
     private let card: () -> Card
     private let header: () -> Header
     private let updates: () -> Updates
+    private let about: () -> About
     private let details: () -> Details
 
     public init(@ViewBuilder card: @escaping () -> Card,
                 @ViewBuilder header: @escaping () -> Header = { EmptyView() },
                 @ViewBuilder updates: @escaping () -> Updates = { EmptyView() },
+                @ViewBuilder about: @escaping () -> About = { EmptyView() },
                 @ViewBuilder details: @escaping () -> Details) {
         self.card = card
         self.header = header
         self.updates = updates
+        self.about = about
         self.details = details
     }
 
@@ -28,6 +31,7 @@ public struct SettingsAppPage<Card: View, Header: View, Updates: View, Details: 
                     SettingsVersionRows()
                     updates()
                 }
+                about()
                 details()
             }
             .formStyle(.grouped)

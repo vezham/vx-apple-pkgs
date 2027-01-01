@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 /// Renders a nested layout. Only commit the ratio after a drag ends, keeping the app model
@@ -49,7 +48,9 @@ public struct WorkspacePanes<Item: Identifiable, Pane: View>: View where Item.ID
                 if let drag, let active = placement.dividers.first(where: { $0.id == drag.index }) {
                     Color.clear
                         .contentShape(Rectangle())
+                        #if os(macOS)
                         .pointerStyle(active.horizontal ? .columnResize : .rowResize)
+                        #endif
                         .accessibilityHidden(true)
                 }
             }
@@ -76,7 +77,9 @@ public struct WorkspacePanes<Item: Identifiable, Pane: View>: View where Item.ID
                     let delta = horizontal ? value.translation.width : value.translation.height
                     resize(index, delta / item.length)
                 })
+            #if os(macOS)
             .pointerStyle(horizontal ? .columnResize : .rowResize)
+            #endif
             .accessibilityLabel("Split Divider \(index + 1)")
             .accessibilityValue("\(Int(item.ratio * 100)) percent")
             .accessibilityAdjustableAction { direction in
@@ -88,5 +91,3 @@ public struct WorkspacePanes<Item: Identifiable, Pane: View>: View where Item.ID
             }
     }
 }
-
-#endif
